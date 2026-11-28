@@ -40,3 +40,6 @@ supabase/.temp/
 
 # local evaluation cache (downloaded public corpus, never committed)
 backend/.eval-cache/
+
+# Original character artwork and assets
+/assets/
