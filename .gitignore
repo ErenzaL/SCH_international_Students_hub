@@ -43,3 +43,6 @@ backend/.eval-cache/
 
 # Original character artwork and assets
 /assets/
+
+# Original character artwork
+/assets/
