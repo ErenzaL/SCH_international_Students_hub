@@ -57,6 +57,8 @@ class Decision(Body):
 class ScheduleUpdate(Body):
     enabled: bool | None = None
     interval_minutes: int | None = Field(default=None, ge=60, le=10080)
+    #: Korea-time slot of a daily (to weekly) schedule, inside MONITORING_WINDOW_KST
+    time_kst: Annotated[str, StringConstraints(pattern=r"^\d{1,2}:\d{2}$")] | None = None
     urls: list[Annotated[str, StringConstraints(max_length=1000)]] | None = Field(default=None, max_length=5)
     #: monitoring settings: source_ids, max_items_per_source, max_sources, notify_admins, summarize_new, review
     params: dict[str, Any] | None = None
@@ -160,7 +162,29 @@ def list_schedules(svc: Services = Depends(get_services), _: AuthUser = Depends(
 def update_schedule(schedule_id: str, body: ScheduleUpdate, svc: Services = Depends(get_services),
                     admin: AuthUser = Depends(require_admin)) -> dict:  # type: ignore[type-arg]
     return svc.agents.update_schedule(admin, schedule_id, enabled=body.enabled,
-                                      interval_minutes=body.interval_minutes, urls=body.urls, params=body.params)
+                                      interval_minutes=body.interval_minutes, urls=body.urls, params=body.params,
+                                      time_kst=body.time_kst)
+
+
+# ------------------------------------------------------------------ admin: automatic monitoring
+class MonitoringStop(Body):
+    stopped: bool
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+@router.get("/admin/monitoring")
+def monitoring_overview(svc: Services = Depends(get_services), _: AuthUser = Depends(require_admin)) -> dict:  # type: ignore[type-arg]
+    """Every monitoring desk at a glance: schedule (Korea time), switches, sources, new items, items waiting for
+    review, the running check and the last one. Reading never changes anything."""
+    return svc.monitoring.overview()
+
+
+@router.put("/admin/monitoring/stop")
+def monitoring_stop(body: MonitoringStop, svc: Services = Depends(get_services),
+                    admin: AuthUser = Depends(require_admin)) -> dict:  # type: ignore[type-arg]
+    """Emergency stop of every AUTOMATIC official-source check (queued and running scheduled checks stop at their next
+    step). Manual checks by an administrator stay possible. Audited."""
+    return svc.agents.monitoring.set_stop(admin, body.stopped, body.note, svc.store)
 
 
 # ------------------------------------------------------------------ admin: operations

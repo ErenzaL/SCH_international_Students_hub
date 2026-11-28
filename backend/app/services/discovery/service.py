@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -29,6 +30,10 @@ from app.services.ingestion.notice_reader import config_for
 
 log = logging.getLogger("app.discovery")
 BLOCKED = {"api_key_missing", "api_key_invalid", "robots_disallowed", "http_401", "http_403", "http_406", "http_429"}
+#: refusals an automatic check never retries (an admin resets the source); HTTP 429 (slow down) only backs off
+REFUSED = BLOCKED - {"http_429"}
+#: temporary failures: retried once inside the check, then backed off between scheduled runs
+TRANSIENT = {"timeout", "network_error", "http_500", "http_502", "http_503", "http_504", "robots_unavailable"}
 MAX_FAILURES = 5          # a source failing this many times in a row is skipped by scheduled checks
 EXCERPT = 6000
 
@@ -147,30 +152,76 @@ class DiscoveryService:
                                             actor_id=actor, details=details))
 
     # ===================================================================== checks
-    def check_sources(self, agent_id: str, *, source_ids: list[str] | None = None, max_sources: int = 5,
+    def min_interval_hours(self, s: dict[str, Any]) -> int:
+        return int((s.get("config") or {}).get("min_interval_hours") or self.settings.discovery_source_min_interval_hours)
+
+    def _skip_reason(self, s: dict[str, Any], by_url: dict[str, list[dict[str, Any]]], now: datetime) -> str | None:
+        """Why a SCHEDULED check leaves this source alone (no request is made). Manual checks keep their 10-minute
+        throttle only."""
+        if s["consecutive_failures"] >= MAX_FAILURES:
+            return "paused_after_failures"
+        code = (s.get("last_error") or "").split(":", 1)[0]
+        if s.get("last_status") == "blocked" and code in REFUSED:
+            return "refused_by_site"            # robots.txt / 401 / 403 / missing key: never retried automatically
+        if self._backing_off(s, now):
+            return "backing_off"
+        gap = timedelta(hours=self.min_interval_hours(s))
+        if s.get("last_success_at") and now - datetime.fromisoformat(s["last_success_at"]) < gap:
+            return "not_due"
+        for other in by_url.get(canonical(s["url"]), []):      # another desk watches the same page
+            if other["id"] != s["id"] and other.get("kind") == s.get("kind") and other.get("last_success_at") \
+                    and now - datetime.fromisoformat(other["last_success_at"]) < gap:
+                # it was read moments ago for that desk (its items are the same rows: one item per URL)
+                self.store.update("discovery_sources", dict(last_checked_at=other["last_checked_at"],
+                                                            last_success_at=other["last_success_at"],
+                                                            last_status=other.get("last_status") or "ok",
+                                                            last_error=None, consecutive_failures=0), {"id": s["id"]})
+                return "shared"
+        return None
+
+    def check_sources(self, agent_id: str, *, source_ids: list[str] | None = None, max_sources: int | None = None,
                       max_items: int | None = None, scheduled: bool = False, summarize: bool = False,
+                      since: str | None = None,
                       progress: Callable[[dict[str, Any]], None] = lambda p: None,
                       checkpoint: Callable[[str], None] = lambda stage: None,
                       log_step: Callable[..., None] = lambda *a, **k: None) -> dict[str, Any]:
+        """Check this desk's enabled sources. Scheduled checks skip (without a request) sources that are not due, were
+        just read for another desk, back off after failures or refused automated access; the rest are checked least
+        recently checked first, at most ``max_sources`` (default ``DISCOVERY_MAX_SOURCES``)."""
+        now = datetime.now(UTC)
         sources = [s for s in self.list_sources(agent_id) if s["enabled"]]
         if source_ids:
             sources = [s for s in sources if s["id"] in set(source_ids)]
-        if scheduled:      # failing sources back off (1 h, 2 h, 4 h ... 24 h) and stop after MAX_FAILURES
-            sources = [s for s in sources if s["consecutive_failures"] < MAX_FAILURES and not self._backing_off(s)]
-        sources = sources[: max(1, min(max_sources, self.settings.discovery_max_sources))]
+        skipped: list[dict[str, Any]] = []
+        if scheduled:
+            by_url: dict[str, list[dict[str, Any]]] = {}
+            for x in self.list_sources():
+                if x["enabled"]:
+                    by_url.setdefault(canonical(x["url"]), []).append(x)
+            keep = []
+            for s in sources:
+                why = self._skip_reason(s, by_url, now)
+                if why:
+                    skipped.append(dict(id=s["id"], name=s["name"], reason=why))
+                else:
+                    keep.append(s)
+            sources = sorted(keep, key=lambda s: s.get("last_checked_at") or "")
+        cap = max(1, min(max_sources or self.settings.discovery_max_sources, self.settings.discovery_max_sources))
+        sources = sources[:cap]
         state: dict[str, Any] = dict(sources_total=len(sources), sources_done=0, items_found=0, new=0, updated=0,
                                      sources=[dict(id=s["id"], name=s["name"], url=s["url"], status="pending")
-                                              for s in sources])
+                                              for s in sources], skipped=skipped)
         progress(state)
         results = []
+        budget = dict(summaries=self.settings.discovery_max_summaries_per_check if summarize else 0, calls=[])
         for i, s in enumerate(sources):
             checkpoint(f"checking {s['name'][:60]}")
             state["current"] = s["name"]
             state["sources"][i]["status"] = "checking"
             progress(state)
             log_step(agent_id, "tool", "official_source_check", f"Checking {s['name']}", dict(url=s["url"]))
-            r = self.check_source(s, max_items=max_items, scheduled=scheduled, summarize=summarize,
-                                  tick=lambda: checkpoint("reading notices"))
+            r = self.check_source(s, max_items=max_items, scheduled=scheduled, summarize=summarize, since=since,
+                                  budget=budget, tick=lambda: checkpoint("reading notices"))
             results.append(r)
             state["sources"][i].update(status=r["status"], new=r["new"], updated=r["updated"], found=r["found"],
                                        error=r.get("error"), checked_at=r.get("checked_at"))
@@ -179,8 +230,8 @@ class DiscoveryService:
             progress(state)
         state.pop("current", None)
         progress(state)
-        return dict(sources=results, **{k: state[k] for k in ("sources_total", "sources_done", "items_found", "new",
-                                                               "updated")})
+        return dict(sources=results, skipped=skipped, ai_calls=budget["calls"],
+                    **{k: state[k] for k in ("sources_total", "sources_done", "items_found", "new", "updated")})
 
     @staticmethod
     def _backing_off(s: dict[str, Any], now: datetime | None = None) -> bool:
@@ -199,18 +250,33 @@ class DiscoveryService:
         # alert admins once when a source starts failing repeatedly, and once when it is paused
         if self.notifications is not None and (status == "blocked" or failures in (3, MAX_FAILURES)):
             paused = failures >= MAX_FAILURES
+            refused = status == "blocked" and code in REFUSED
             self.notifications.notify(
                 "discovery_source_failing",
                 f"Official source {'paused' if paused else 'failing'}: {s['name'][:120]}",
                 f"{status} ({code}) {failures} time(s) in a row."
                 + (" Scheduled checks skip it until an admin resets it." if paused else
-                   " The site refused automated access; it is not retried automatically." if status == "blocked" else
+                   " The site refused automated access; it is not retried automatically." if refused else
+                   " The site asked us to slow down; scheduled checks back off." if status == "blocked" else
                    " Scheduled checks back off between attempts."),
-                severity="error" if paused or status == "blocked" else "warning",
+                severity="error" if paused or refused else "warning",
                 entity_type="discovery_source", entity_id=s["id"])
 
+    def _run_connector(self, s: dict[str, Any], max_items: int | None, tick: Callable[[], None], scheduled: bool) -> Any:
+        """One polite retry of a temporary failure (timeout, connection, HTTP 5xx) inside the same check."""
+        try:
+            return self.connectors.run(s, max_items=max_items, on_item=tick)
+        except FetchError as exc:
+            if exc.code not in TRANSIENT or not scheduled:
+                raise
+            log.info("discovery source %s: %s, retrying once in %ss", s["id"], exc.code, self.settings.discovery_retry_seconds)
+            time.sleep(max(0, self.settings.discovery_retry_seconds))
+            tick()
+            return self.connectors.run(s, max_items=max_items, on_item=tick)
+
     def check_source(self, s: dict[str, Any], *, max_items: int | None = None, scheduled: bool = False,
-                     summarize: bool = False, tick: Callable[[], None] = lambda: None) -> dict[str, Any]:
+                     summarize: bool = False, since: str | None = None, budget: dict[str, Any] | None = None,
+                     tick: Callable[[], None] = lambda: None) -> dict[str, Any]:
         out: dict[str, Any] = dict(source_id=s["id"], name=s["name"], url=s["url"], status="ok", found=0, new=0,
                                    updated=0, unchanged=0, failed=0, item_ids=[], checked_at=None)
         last = s.get("last_checked_at")
@@ -222,7 +288,7 @@ class DiscoveryService:
             return out
         checked = now_iso()
         try:
-            res = self.connectors.run(s, max_items=max_items, on_item=tick)
+            res = self._run_connector(s, max_items, tick, scheduled)
         except (FetchError, ExtractionError) as exc:
             status = "blocked" if exc.code in BLOCKED else "failed"
             self._failed(s, status, exc.code, exc.message, checked, scheduled)
@@ -232,7 +298,7 @@ class DiscoveryService:
             self._failed(s, "failed", exc.code, exc.message, checked, scheduled)
             out.update(status="failed", error=exc.code, checked_at=checked)
             return out
-        summaries = 0
+        budget = budget if budget is not None else dict(summaries=3 if summarize else 0, calls=[])
         for e in res.entries:
             if e.error:
                 out["failed"] += 1
@@ -240,9 +306,14 @@ class DiscoveryService:
             out["found"] += 1
             out[change] += 1
             out["item_ids"].append(item["id"])
-            if summarize and change in ("new", "updated") and summaries < 3 and len(e.text) > 1500:
-                if self._summarize(item, e):
-                    summaries += 1
+            if budget["summaries"] > 0 and self._needs_summary(item, change, e, since):
+                call = self._summarize(item, e, s["agent_id"], change)
+                if call is not None:
+                    budget["calls"].append(call)
+                    if call.get("ok"):
+                        budget["summaries"] -= 1
+                    elif call.get("stop"):           # budget used up / emergency stop: no further attempts this check
+                        budget["summaries"] = 0
         status = "partial" if out["failed"] else "ok"
         self.store.update("discovery_sources", dict(last_checked_at=checked, last_success_at=checked, last_status=status,
                                                     last_error=None, consecutive_failures=0,
@@ -299,23 +370,51 @@ class DiscoveryService:
                 return r["id"]
         return None
 
-    def _summarize(self, item: dict[str, Any], e: Entry) -> bool:
+    @staticmethod
+    def _needs_summary(item: dict[str, Any], change: str, e: Entry, since: str | None) -> bool:
+        """Only long items that are new or changed, and only once per content: a retry after a crash or a re-check of an
+        unchanged page never pays for the same summary twice."""
+        if len(e.text) <= 1500:
+            return False
+        done = (item.get("extracted") or {}).get("summary") or {}
+        if done.get("content_hash") == item.get("content_hash"):
+            return False
+        return change in ("new", "updated") or bool(since and (item.get("last_changed_at") or "") >= since)
+
+    def _summarize(self, item: dict[str, Any], e: Entry, agent_id: str, change: str) -> dict[str, Any] | None:
         llm = self.llm
         if llm is None or not getattr(llm, "enabled", False):
-            return False
+            return None
+        from app.services.llm.base import LLMError
+        from app.services.llm.usage import usage
         from app.services.translation_drafts import SUMMARY_PROMPT, SUMMARY_SYSTEM, _strip_wrappers
 
+        reason = f"{change} item with {len(e.text)} characters (summaries are for items over 1500)"
         try:
             r = llm.complete(SUMMARY_SYSTEM.format(source="Korean", target="English"),
                              SUMMARY_PROMPT.format(title=e.title[:300], target="English", outline="", text=e.text[:8000]),
-                             max_tokens=800)
-        except Exception:  # noqa: BLE001 - a summary is optional; the item stays without one
+                             max_tokens=800, purpose="discovery_summary")
+        except LLMError as exc:  # quota, budget, emergency stop: the item stays without a summary, the check goes on
+            log.warning("discovery summary for %s not made: %s", item["id"], exc.code)
+            return dict(item_id=item["id"], agent_id=agent_id, ok=False, error=exc.code, reason=reason,
+                        stop=exc.code in ("llm_background_budget", "llm_background_stopped", "llm_quota",
+                                          "translation_daily_limit"))
+        except Exception:  # noqa: BLE001 - a summary is optional
             log.warning("discovery summary failed for %s", item["id"])
-            return False
+            return dict(item_id=item["id"], agent_id=agent_id, ok=False, error="summary_failed", reason=reason)
+        cost, priced = usage.prices.estimate(r.provider, r.model, r.input_tokens, r.output_tokens, r.thinking_tokens)
+        call = dict(item_id=item["id"], agent_id=agent_id, ok=True, reason=reason, provider=r.provider, model=r.model,
+                    input_tokens=r.input_tokens, output_tokens=r.output_tokens,
+                    estimated_cost_usd=round(cost, 6) if priced else None)
+        log.info("discovery_ai_call agent=%s item=%s reason=%s model=%s input=%s output=%s est_usd=%s", agent_id,
+                 item["id"], change, r.model, r.input_tokens, r.output_tokens, call["estimated_cost_usd"])
         facts = dict(item.get("extracted") or {}, summary=dict(text=_strip_wrappers(r.text)[:2000], model=r.model,
-                                                                 label="ai_generated"))
+                                                                 label="ai_generated", reason=reason, at=now_iso(),
+                                                                 content_hash=item.get("content_hash"),
+                                                                 input_tokens=r.input_tokens, output_tokens=r.output_tokens,
+                                                                 estimated_cost_usd=call["estimated_cost_usd"]))
         self.store.update("discovered_items", dict(extracted=facts), {"id": item["id"]})
-        return True
+        return call
 
     # ===================================================================== reading
     def view(self, it: dict[str, Any], sources: dict[str, dict[str, Any]] | None = None, *,
@@ -475,6 +574,18 @@ class DiscoveryService:
                                 {"id": it["id"]})[0]
         self._audit(admin_id, "discovered_item.send_to_review", it["id"], dict(knowledge_source_id=ks["id"], job_id=job["id"], api_item=True))
         return dict(item=self.view(row, admin=True), knowledge_source_id=ks["id"], job_id=job["id"])
+
+    def changed_since(self, agent_id: str, since: str) -> tuple[int, int]:
+        """New and changed candidates of this desk since ``since`` (the task's creation): the same numbers after a
+        restart in the middle of a check, when the second attempt sees those items as unchanged."""
+        ids = [s["id"] for s in self.list_sources(agent_id)]
+        if not ids:
+            return 0, 0
+        rows, _ = self.store.select("discovered_items", Query(in_={"source_id": ids}, eq={"status": "candidate"},
+                                                              gte={"last_changed_at": since}, is_null={"duplicate_of": True},
+                                                              cols="id,first_seen_at", limit=500))
+        new = sum(1 for r in rows if r["first_seen_at"] >= since)
+        return new, len(rows) - new
 
     def notify_new(self, agent_id: str, new: int, updated: int) -> None:
         if self.notifications is None or not (new or updated):

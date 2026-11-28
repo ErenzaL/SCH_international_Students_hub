@@ -124,11 +124,13 @@ def discovery(svc: AgentTaskService, ctx: ToolContext, task: dict[str, Any]) -> 
     sp = (sched or {}).get("params") or {}
     params = dict(source_ids=p.get("source_ids") or sp.get("source_ids") or None,
                   max_items=p.get("max_items") or sp.get("max_items_per_source"),
-                  max_sources=p.get("max_sources") or sp.get("max_sources") or 5,
-                  summarize=bool(p.get("summarize", sp.get("summarize_new", False))))
+                  max_sources=p.get("max_sources") or sp.get("max_sources") or None,
+                  summarize=bool(p.get("summarize") or sp.get("summarize_new")))
     out = svc.tools.run(ctx, "official_source_check", {k: v for k, v in params.items() if v is not None})
     if sched is not None and sp.get("notify_admins", True):
-        svc.svc.discovery.notify_new(ctx.agent.id, out.get("new_count", 0), out.get("updated_count", 0))
+        # counted since the task was created: a check that restarted after a crash still tells the admins
+        new, updated = svc.svc.discovery.changed_since(ctx.agent.id, task["created_at"])
+        svc.svc.discovery.notify_new(ctx.agent.id, new, updated)
     return out
 
 

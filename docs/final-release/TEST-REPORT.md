@@ -50,6 +50,20 @@ Details: ANNOUNCEMENT-TRANSLATION.md. Local only; no Gemini tokens used (recordi
 | TranslateGemma 12B, six release directions (synthetic notices, AI-written references) | 12 / 12 drafts, 0 errors, median 2.5–2.9 s, peak GPU memory 9.7 GB; 5 check flags, all dates written another way | `evidence/translategemma-12b-6-directions-2026-11-28.txt` |
 | web unit, type check | 268 / 268, clean | vitest, tsc |
 
+## Automatic AI Office source monitoring (branch `feature/agent-source-monitoring`, 2026-11-28)
+
+Every website was a mock or a synthetic copy; no live crawl was run. Details: `docs/owner/MONITORING.md`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| backend unit / component | **1,139** passed, 0 failed, 68 skipped | `pytest tests/` |
+| new `tests/test_automatic_monitoring.py` (the request's 16 scenarios, plan, slots, missed runs, stop, pause, overview) | 23 / 23 | |
+| PostgreSQL integration: full schema 0001–0020 / production 0015 / 0015 + 0020 | **118** / 104 / **108** passed, 0 failed | scratch PostgreSQL + PostgREST |
+| SQL behaviour suites incl. `behavior_test_daily_monitoring.sql`; 0020 applied twice on a 0015 copy | all passed | `scripts/run_sql_tests.sh` |
+| readiness SQL on 0015 + 0020 | 8 / 8 "needed" true; the 4 optional rows false (0017 / 0018 absent) | `docs/owner/sql/check-monitoring-readiness.sql` |
+| browser journey `monitor`: real workflow script, 3 simultaneous hook calls, emergency stop, API killed during a check and restarted | **30 / 30** | `evidence/monitoring-e2e-2026-11-28.log` |
+| web unit, type check, lint | **274 / 274**, clean, clean | vitest, tsc, eslint |
+
 ## Hosted verification (production, read-only, 2026-11-28)
 
 | Check | Result |

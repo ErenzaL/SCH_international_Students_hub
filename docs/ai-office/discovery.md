@@ -102,22 +102,32 @@ All new text is in all 5 languages.
 |---|---|
 | ![](screenshots-phase3/a3-leo-candidates.png) | ![](screenshots-phase3/s1-student-verified-unverified.png) |
 
-## Scheduling (disabled)
+## Scheduling
 
-Migration 0015 adds two schedules, both **disabled**: `announcement_discovery` (12 h) and `opportunity_discovery` (24 h). Admins configure them with `PATCH /api/v1/admin/agent-schedules/{id}`:
+Automatic monitoring is described in `docs/owner/MONITORING.md` (branch `feature/agent-source-monitoring`):
+- seven desks, daily, at their own Korea-time slot (05:00–06:00, migration 0020);
+- the scheduler hook `POST /api/v1/internal/monitoring/tick`, driven by `.github/workflows/agent-monitoring.yml`;
+- a per-source minimum interval, an emergency stop, and the overview in Admin → Agents → Monitoring.
+
+Everything stays off until `AGENT_SCHEDULES_ENABLED=true`, the GitHub variable `SCH_MONITORING=on`, and an administrator
+turns a desk on.
+
+Admins configure a schedule with `PATCH /api/v1/admin/agent-schedules/{id}`:
 
 | Setting | Allowed values |
 |---|---|
 | `enabled` | true or false |
-| `interval_minutes` | 60 – 10080 |
+| `time_kst` | HH:MM inside `MONITORING_WINDOW_KST` (default 05:00–08:00) |
+| `interval_minutes` | 1440, 2880, 4320 or 10080 with a time; otherwise 60 – 10080 |
 | `params.source_ids` | up to 10 of that agent's sources |
 | `params.max_items_per_source` | 1 – 30 |
 | `params.max_sources` | 1 – 10 |
 | `params.notify_admins` | true or false |
-| `params.summarize_new` | optional AI summary of long new items, at most 3 per run, labelled AI |
+| `params.summarize_new` | optional AI summary of long new items, at most 3 per check, labelled AI |
 | `params.review` | can only be `"admin"`. Publishing without review is refused. |
 
-A schedule runs only if `AGENT_SCHEDULES_ENABLED=true` and that schedule is enabled. Sources that failed 5 times in a row are skipped by schedules until an admin resets them.
+Sources that failed 5 times in a row, or that refused automated access, are skipped by schedules until an admin
+resets them.
 
 ## Example results from the real sites (2026-11-24, local run, nothing stored)
 
