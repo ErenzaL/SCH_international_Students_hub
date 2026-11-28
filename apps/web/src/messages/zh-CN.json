@@ -1772,7 +1772,8 @@
         "tasks": "任务",
         "schedules": "计划",
         "storage": "存储",
-        "sources": "来源"
+        "sources": "来源",
+        "monitoring": "监测"
       },
       "privacy": "此处不会显示学生的输入和结果。",
       "schedulesOffTitle": "服务器已关闭自动检查",
@@ -1886,7 +1887,68 @@
       },
       "category": "分类",
       "config": "设置（JSON，可选）",
-      "configBad": "不是有效的 JSON。"
+      "configBad": "不是有效的 JSON。",
+      "monitoring": {
+        "intro": "七个窗口每天按韩国时间自行检查一次各自的官方来源。发现的所有内容都会等待管理员审核，不会自动发布。",
+        "refresh": "刷新",
+        "on": "开",
+        "off": "关",
+        "serverSwitch": "服务器开关",
+        "serverHow": "API 服务（Render）上的 AGENT_SCHEDULES_ENABLED。",
+        "serverOffTitle": "服务器上的自动检查已关闭",
+        "serverOff": "在 API 服务上设置 AGENT_SCHEDULES_ENABLED=true 之前，不会按计划运行任何内容。手动检查可用。",
+        "stop": "紧急停止",
+        "stopActive": "开启：不运行自动检查",
+        "stopOnTitle": "紧急停止已开启",
+        "stopOn": "不会运行任何自动检查。正在运行的计划检查已在下一步停止。仍可手动检查。",
+        "stopNote": "原因：{note}",
+        "stopFromEnv": "由服务器上的 MONITORING_STOP 设置；请在服务器上更改。",
+        "stopUnavailable": "此开关需要迁移 0018；请改用服务器上的 MONITORING_STOP。",
+        "stopButton": "停止所有自动检查",
+        "resume": "恢复自动检查",
+        "cancel": "取消",
+        "stopConfirm": "现在停止所有自动检查吗？正在运行的计划检查会在下一步停止。仍可手动检查。",
+        "stopReason": "原因（可选）",
+        "scheduler": "调度器",
+        "schedulerLast": "最近一次调用 {when}",
+        "schedulerNever": "尚未调用 Hub",
+        "schedulerMissing": "未设置 CRON_SECRET：调度器无法调用 Hub。",
+        "window": "时间窗口 {window}（韩国时间）",
+        "ai": "今日 AI 摘要",
+        "aiOff": "所有窗口均关闭",
+        "aiLine": "调用 {count} 次，约 {cost}",
+        "aiUnknownCost": "费用未知",
+        "aiStopped": "后台 AI 已停止（紧急停止）。",
+        "aiHow": "仅在计划开启时用于较长的新公告，并受后台 AI 每日预算限制。",
+        "col": {
+          "desk": "窗口",
+          "automatic": "自动",
+          "nextCheck": "下次检查",
+          "lastSuccess": "最近成功",
+          "lastFailure": "最近失败",
+          "sources": "来源",
+          "found": "发现（7 天）",
+          "waiting": "待审核",
+          "now": "当前",
+          "actions": "操作"
+        },
+        "noSources": "尚无来源",
+        "sourcesLine": "{total} 个中开启 {enabled} 个",
+        "failing": "{count} 个失败",
+        "foundLine": "新增 {fresh} 条，变更 {changed} 条",
+        "queued": "排队中",
+        "checking": "正在检查 {total} 个来源中的第 {done} 个",
+        "lastCheck": "{status}：新增 {fresh} 条，变更 {changed} 条（{by}）",
+        "idle": "空闲",
+        "checkNow": "立即检查",
+        "edit": "编辑",
+        "open": "打开窗口",
+        "reuseTitle": "不检查网站的窗口",
+        "reuse": "{names} 根据已批准的知识和已发布的公告回答，从不自行检查网站。",
+        "escalates": "{name} 将请求转交给工作人员，从不检查网站。",
+        "interval": "成功检查过的来源在 {hours} 小时内不会再次请求（每个来源可设置自己的间隔），两个窗口关注同一页面时也是如此。",
+        "timesKst": "所有时间均为韩国时间（Asia/Seoul）。"
+      }
     },
     "gpu": {
       "title": "GPU 工作机",
@@ -2605,7 +2667,10 @@
         "agent_paused": "该服务台已被管理员暂停。",
         "staff_only": "仅限全球支持者和管理员使用。",
         "api_key_missing": "缺少提供方的 API 密钥。",
-        "api_key_invalid": "API 密钥无效。"
+        "api_key_invalid": "API 密钥无效。",
+        "monitoring_stopped": "自动监测已停止（紧急停止）。",
+        "outside_window": "请在调度器时间窗口内选择时间。",
+        "migration_missing": "需要先执行数据库迁移。"
       },
       "tools": {
         "rag_search": "搜索已审核指南",
@@ -2824,7 +2889,7 @@
       "sources": {
         "checkNow": "手动检查",
         "checkNowHint": "礼貌地读取一次关注的网站（遵守 robots.txt 和访问频率限制）。新增和变更的公告会成为审核候选。",
-        "latestCheck": "最近一次检查",
+        "latestCheck": "您最近一次手动检查",
         "schedules": "自动检查",
         "serverOff": "此服务器已关闭自动检查。在这里开启的计划，只有在服务器开关打开后才会运行。",
         "noSchedules": "此服务台没有计划。",
@@ -2843,7 +2908,8 @@
         "failures": "连续失败 {count} 次",
         "disable": "停用",
         "enable": "启用",
-        "resetFailures": "重置失败记录"
+        "resetFailures": "重置失败记录",
+        "otherSchedules": "其他自动更新"
       },
       "health": {
         "ok": "正常",
@@ -2854,14 +2920,18 @@
         "states": {
           "active": "自动检查已开启",
           "disabled": "自动检查已关闭",
-          "off_on_server": "服务器上已关闭"
+          "off_on_server": "服务器上已关闭",
+          "stopped": "紧急停止",
+          "paused": "窗口已暂停"
         },
         "every": "每 {hours} 小时",
         "next": "下次 {when}",
         "explain": {
           "active": "按计划运行",
           "disabled": "仅在工作人员启动时检查",
-          "off_on_server": "此处已开启，但服务器开关已关闭"
+          "off_on_server": "此处已开启，但服务器开关已关闭",
+          "stopped": "管理员已停止所有自动检查",
+          "paused": "此窗口已暂停，检查正在等待"
         },
         "lastRun": "上次运行 {when}",
         "neverRun": "从未运行",
@@ -3107,7 +3177,59 @@
         "openInbox": "打开支持收件箱",
         "summary": "请求摘要"
       },
-      "staffTabs": "工作人员"
+      "staffTabs": "工作人员",
+      "auto": {
+        "title": "自动监测",
+        "serverOff": "此服务器上的自动检查已关闭（AGENT_SCHEDULES_ENABLED）。下面的计划只有在打开服务器开关后才会运行。",
+        "stopBanner": "紧急停止已开启：不会运行任何自动检查。仍可手动检查。",
+        "pausedBanner": "此窗口已暂停：在“管理 → 智能体”中恢复之前，检查会一直等待。",
+        "noSchedule": "此窗口没有自动检查。",
+        "slot": "{frequency} {time}（韩国时间）",
+        "nextCheck": "下次检查",
+        "lastSuccess": "最近一次成功检查",
+        "lastResult": "最近一次检查",
+        "lastFailure": "最近一次失败",
+        "newItems": "新条目（7 天）",
+        "waiting": "待审核",
+        "now": "当前",
+        "kst": "{when}（韩国时间）",
+        "notScheduled": "未安排",
+        "never": "从未",
+        "noFailure": "没有失败",
+        "failureLine": "{source}：{error}",
+        "resultLine": "{status}：新增 {fresh} 条，变更 {changed} 条（{by}，{when}）",
+        "status": {
+          "completed": "已完成",
+          "failed": "失败",
+          "cancelled": "已取消"
+        },
+        "by": {
+          "schedule": "自动",
+          "manual": "由管理员启动"
+        },
+        "openReview": "打开审核队列",
+        "nowChecking": "正在检查",
+        "nowIdle": "空闲",
+        "late": "最近一次自动检查比计划时间晚了 {minutes} 分钟；{count, plural, =0 {没有错过的检查} other {错过的 # 次检查只补做了一次}}。",
+        "lateShort": "晚了 {minutes} 分钟",
+        "time": "时间（韩国）",
+        "frequency": "频率",
+        "freq": {
+          "1440": "每天",
+          "2880": "每 2 天",
+          "4320": "每 3 天",
+          "10080": "每周"
+        },
+        "save": "保存计划",
+        "turnOn": "开启",
+        "turnOff": "关闭",
+        "windowHint": "调度器在 {window}（韩国时间）调用 Hub；检查时间只能设置在这个时间窗口内。",
+        "confirmOn": "要开启自动检查吗（{frequency}，韩国时间 {time}）？新的和变更的公告会等待审核，不会自动发布。",
+        "dashboardLink": "所有监测窗口：管理 → 智能体 → 监测。",
+        "errors": {
+          "outside_window": "请在调度器时间窗口内选择时间。"
+        }
+      }
     }
   },
   "staging": {

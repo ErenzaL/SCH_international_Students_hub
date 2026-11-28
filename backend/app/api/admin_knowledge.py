@@ -117,15 +117,29 @@ def remove_domain(domain: str, svc: Services = Depends(get_services),
     svc.domains.remove(domain, user.id)
 
 
-@internal.post("/sync/run-due", status_code=202)
-def run_due(x_cron_secret: str | None = Header(default=None), svc: Services = Depends(get_services)) -> dict:  # type: ignore[type-arg]
-    """Called by an external scheduler (GitHub Actions / Supabase Cron / Render Cron) with X-Cron-Secret.
-    Queues sync jobs for due sources; the worker processes them. New content still needs review."""
+def _check_cron(svc: Services, x_cron_secret: str | None) -> None:
     secret = svc.settings.cron_secret
     if not secret:
         raise NotFound("Not found.")  # endpoint disabled unless CRON_SECRET is configured
     if not x_cron_secret or not hmac.compare_digest(x_cron_secret, secret):
         raise AppError("Invalid scheduler secret.", code="forbidden", status_code=403)
+
+
+@internal.post("/monitoring/tick", status_code=202)
+def monitoring_tick(x_cron_secret: str | None = Header(default=None), svc: Services = Depends(get_services)) -> dict:  # type: ignore[type-arg]
+    """Called by the scheduler every few minutes during the monitoring window (.github/workflows/agent-monitoring.yml).
+    Queues the official-source checks whose Korea-time slot has come; the calls also keep a free instance awake while
+    checks run. Returns counts only (the scheduler's logs may be public)."""
+    _check_cron(svc, x_cron_secret)
+    return svc.monitoring.tick()
+
+
+@internal.post("/sync/run-due", status_code=202)
+def run_due(x_cron_secret: str | None = Header(default=None), svc: Services = Depends(get_services)) -> dict:  # type: ignore[type-arg]
+    """Called by an external scheduler (GitHub Actions / Supabase Cron / Render Cron) with X-Cron-Secret.
+    Queues sync jobs for due sources; the worker processes them. New content still needs review."""
+    _check_cron(svc, x_cron_secret)
+    svc.agents.monitoring.record_tick()
     queued, skipped = [], []
     for source in svc.ingestion.due_sources():
         if svc.ingestion.has_open_job(source["id"]):

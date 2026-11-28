@@ -1772,7 +1772,8 @@
         "tasks": "Tugas",
         "schedules": "Jadwal",
         "storage": "Penyimpanan",
-        "sources": "Sumber"
+        "sources": "Sumber",
+        "monitoring": "Pemantauan"
       },
       "privacy": "Parameter dan hasil milik mahasiswa tidak pernah ditampilkan di sini.",
       "schedulesOffTitle": "Pemeriksaan otomatis dimatikan di server",
@@ -1886,7 +1887,68 @@
       },
       "category": "Kategori",
       "config": "Pengaturan (JSON, opsional)",
-      "configBad": "JSON tidak valid."
+      "configBad": "JSON tidak valid.",
+      "monitoring": {
+        "intro": "Tujuh meja memeriksa sumber resminya sendiri, sekali sehari menurut waktu Korea. Semua temuan menunggu tinjauan administrator; tidak ada yang dipublikasikan otomatis.",
+        "refresh": "Muat ulang",
+        "on": "Nyala",
+        "off": "Mati",
+        "serverSwitch": "Sakelar server",
+        "serverHow": "AGENT_SCHEDULES_ENABLED pada layanan API (Render).",
+        "serverOffTitle": "Pemeriksaan otomatis dimatikan di server",
+        "serverOff": "Tidak ada yang berjalan sesuai jadwal sampai AGENT_SCHEDULES_ENABLED=true diatur pada layanan API. Pemeriksaan manual tetap bisa.",
+        "stop": "Penghentian darurat",
+        "stopActive": "Nyala: tidak ada pemeriksaan otomatis",
+        "stopOnTitle": "Penghentian darurat aktif",
+        "stopOn": "Tidak ada pemeriksaan otomatis yang berjalan. Pemeriksaan terjadwal yang sedang berjalan berhenti pada langkah berikutnya. Pemeriksaan manual tetap bisa.",
+        "stopNote": "Alasan: {note}",
+        "stopFromEnv": "Diatur oleh MONITORING_STOP di server; ubah di sana.",
+        "stopUnavailable": "Sakelar ini memerlukan migrasi 0018; gunakan MONITORING_STOP di server sebagai gantinya.",
+        "stopButton": "Hentikan semua pemeriksaan otomatis",
+        "resume": "Lanjutkan pemeriksaan otomatis",
+        "cancel": "Batal",
+        "stopConfirm": "Hentikan semua pemeriksaan otomatis sekarang? Pemeriksaan terjadwal yang sedang berjalan berhenti pada langkah berikutnya. Pemeriksaan manual tetap bisa.",
+        "stopReason": "Alasan (opsional)",
+        "scheduler": "Penjadwal",
+        "schedulerLast": "panggilan terakhir {when}",
+        "schedulerNever": "belum memanggil Hub",
+        "schedulerMissing": "CRON_SECRET belum diatur: penjadwal tidak dapat memanggil Hub.",
+        "window": "jendela {window} (waktu Korea)",
+        "ai": "Ringkasan AI hari ini",
+        "aiOff": "Mati di semua meja",
+        "aiLine": "{count} panggilan, sekitar {cost}",
+        "aiUnknownCost": "biaya tidak diketahui",
+        "aiStopped": "AI latar belakang dihentikan (penghentian darurat).",
+        "aiHow": "Hanya untuk pengumuman baru yang panjang, jika jadwal menyalakannya; dalam anggaran harian AI latar belakang.",
+        "col": {
+          "desk": "Meja",
+          "automatic": "Otomatis",
+          "nextCheck": "Pemeriksaan berikutnya",
+          "lastSuccess": "Berhasil terakhir",
+          "lastFailure": "Gagal terakhir",
+          "sources": "Sumber",
+          "found": "Ditemukan (7 hari)",
+          "waiting": "Menunggu tinjauan",
+          "now": "Sekarang",
+          "actions": "Tindakan"
+        },
+        "noSources": "belum ada sumber",
+        "sourcesLine": "{enabled} dari {total} nyala",
+        "failing": "{count} gagal",
+        "foundLine": "{fresh} baru, {changed} berubah",
+        "queued": "Dalam antrean",
+        "checking": "Memeriksa {done} dari {total} sumber",
+        "lastCheck": "{status}: {fresh} baru, {changed} berubah ({by})",
+        "idle": "Diam",
+        "checkNow": "Periksa sekarang",
+        "edit": "Ubah",
+        "open": "Buka meja",
+        "reuseTitle": "Meja yang tidak memeriksa situs web",
+        "reuse": "{names} menjawab dari pengetahuan yang disetujui dan pengumuman yang dipublikasikan; mereka tidak pernah memeriksa situs web sendiri.",
+        "escalates": "{name} meneruskan permintaan kepada manusia dan tidak pernah memeriksa situs web.",
+        "interval": "Sumber yang berhasil diperiksa tidak diminta lagi selama {hours} jam (setiap sumber dapat mengatur intervalnya sendiri), juga jika dua meja memantau halaman yang sama.",
+        "timesKst": "Semua waktu dalam waktu Korea (Asia/Seoul)."
+      }
     },
     "gpu": {
       "title": "Pekerja GPU",
@@ -2605,7 +2667,10 @@
         "agent_paused": "Meja ini dijeda oleh administrator.",
         "staff_only": "Hanya Global Supporter dan administrator yang dapat memakai ini.",
         "api_key_missing": "Kunci API dari penyedia belum ada.",
-        "api_key_invalid": "Kunci API tidak diterima."
+        "api_key_invalid": "Kunci API tidak diterima.",
+        "monitoring_stopped": "Pemantauan otomatis dihentikan (penghentian darurat).",
+        "outside_window": "Pilih waktu di dalam jendela penjadwal.",
+        "migration_missing": "Ini memerlukan migrasi basis data terlebih dahulu."
       },
       "tools": {
         "rag_search": "Cari panduan yang disetujui",
@@ -2824,7 +2889,7 @@
       "sources": {
         "checkNow": "Pemeriksaan manual",
         "checkNowHint": "Membaca situs yang dipantau satu kali dengan sopan (robots.txt dan batas permintaan berlaku). Pengumuman baru dan berubah menjadi kandidat tinjauan.",
-        "latestCheck": "Pemeriksaan terakhir",
+        "latestCheck": "Pemeriksaan manual terakhir Anda",
         "schedules": "Pemeriksaan otomatis",
         "serverOff": "Pemeriksaan otomatis dimatikan di server ini. Jadwal yang dinyalakan di sini baru berjalan setelah sakelar server dinyalakan.",
         "noSchedules": "Meja ini tidak punya jadwal.",
@@ -2843,7 +2908,8 @@
         "failures": "{count} kali gagal berturut-turut",
         "disable": "Nonaktifkan",
         "enable": "Aktifkan",
-        "resetFailures": "Atur ulang kegagalan"
+        "resetFailures": "Atur ulang kegagalan",
+        "otherSchedules": "Pembaruan otomatis lainnya"
       },
       "health": {
         "ok": "OK",
@@ -2854,14 +2920,18 @@
         "states": {
           "active": "Pemeriksaan otomatis aktif",
           "disabled": "Pemeriksaan otomatis mati",
-          "off_on_server": "Mati di server"
+          "off_on_server": "Mati di server",
+          "stopped": "Penghentian darurat",
+          "paused": "Meja dijeda"
         },
         "every": "setiap {hours} jam",
         "next": "berikutnya {when}",
         "explain": {
           "active": "berjalan sesuai jadwal",
           "disabled": "pemeriksaan hanya berjalan saat dimulai staf",
-          "off_on_server": "dinyalakan di sini, tetapi sakelar server mati"
+          "off_on_server": "dinyalakan di sini, tetapi sakelar server mati",
+          "stopped": "semua pemeriksaan otomatis dihentikan oleh administrator",
+          "paused": "meja ini dijeda; pemeriksaannya menunggu"
         },
         "lastRun": "Terakhir berjalan {when}",
         "neverRun": "Belum pernah berjalan",
@@ -3107,7 +3177,59 @@
         "openInbox": "Buka kotak masuk dukungan",
         "summary": "Minta ringkasan"
       },
-      "staffTabs": "Staf"
+      "staffTabs": "Staf",
+      "auto": {
+        "title": "Pemantauan otomatis",
+        "serverOff": "Pemeriksaan otomatis dimatikan di server ini (AGENT_SCHEDULES_ENABLED). Jadwal di bawah hanya berjalan setelah sakelar server dinyalakan.",
+        "stopBanner": "Penghentian darurat aktif: tidak ada pemeriksaan otomatis yang berjalan. Pemeriksaan manual tetap bisa.",
+        "pausedBanner": "Meja ini dijeda: pemeriksaannya menunggu sampai dilanjutkan di Admin → Agen.",
+        "noSchedule": "Meja ini tidak memiliki pemeriksaan otomatis.",
+        "slot": "{frequency} pukul {time} (waktu Korea)",
+        "nextCheck": "Pemeriksaan berikutnya",
+        "lastSuccess": "Pemeriksaan berhasil terakhir",
+        "lastResult": "Pemeriksaan terakhir",
+        "lastFailure": "Kegagalan terakhir",
+        "newItems": "Item baru (7 hari)",
+        "waiting": "Menunggu tinjauan",
+        "now": "Sekarang",
+        "kst": "{when} (waktu Korea)",
+        "notScheduled": "Tidak dijadwalkan",
+        "never": "Belum pernah",
+        "noFailure": "Tidak ada kegagalan",
+        "failureLine": "{source}: {error}",
+        "resultLine": "{status}: {fresh} baru, {changed} berubah ({by}, {when})",
+        "status": {
+          "completed": "Selesai",
+          "failed": "Gagal",
+          "cancelled": "Dibatalkan"
+        },
+        "by": {
+          "schedule": "otomatis",
+          "manual": "dimulai oleh administrator"
+        },
+        "openReview": "Buka antrean tinjauan",
+        "nowChecking": "Pemeriksaan sedang berjalan",
+        "nowIdle": "Diam",
+        "late": "Pemeriksaan otomatis terakhir berjalan {minutes} menit setelah waktunya; {count, plural, =0 {tidak ada pemeriksaan yang terlewat} other {# pemeriksaan yang terlewat dijalankan sekali saja}}.",
+        "lateShort": "terlambat {minutes} menit",
+        "time": "Waktu (Korea)",
+        "frequency": "Frekuensi",
+        "freq": {
+          "1440": "Setiap hari",
+          "2880": "Setiap 2 hari",
+          "4320": "Setiap 3 hari",
+          "10080": "Setiap minggu"
+        },
+        "save": "Simpan jadwal",
+        "turnOn": "Nyalakan",
+        "turnOff": "Matikan",
+        "windowHint": "Penjadwal memanggil Hub antara {window} (waktu Korea); pemeriksaan hanya bisa diatur di dalam jendela itu.",
+        "confirmOn": "Nyalakan pemeriksaan otomatis ({frequency}, pukul {time} waktu Korea)? Pengumuman baru dan yang berubah menunggu tinjauan; tidak ada yang dipublikasikan otomatis.",
+        "dashboardLink": "Semua meja pemantauan: Admin → Agen → Pemantauan.",
+        "errors": {
+          "outside_window": "Pilih waktu di dalam jendela penjadwal."
+        }
+      }
     }
   },
   "staging": {

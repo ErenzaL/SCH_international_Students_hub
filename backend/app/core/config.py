@@ -299,8 +299,8 @@ class Settings(BaseSettings):
     database_limit_mb: int = 500
     # master switch for scheduled agents. Even when true, each schedule runs only after an admin enables it.
     agent_schedules_enabled: bool = False
-    # weekly schedules (interval 10080) run at this slot, Korea time, plus their own stagger (params.stagger_minutes):
-    # "<mon|tue|wed|thu|fri|sat|sun> HH:MM"
+    # weekly schedules (interval 10080) without their own time (params.time_kst) run at this slot, Korea time, plus
+    # their stagger (params.stagger_minutes): "<mon|tue|wed|thu|fri|sat|sun> HH:MM"
     discovery_weekly_anchor: str = "mon 03:00"
     # official-source discovery (Phase 3): polite, bounded checks of admin-configured official pages
     # official recruitment APIs (app/services/discovery/job_apis.py); empty = the source is shown as blocked
@@ -311,6 +311,25 @@ class Settings(BaseSettings):
     discovery_max_items: int = 10                   # items read per source per check (hard cap 30)
     discovery_max_sources: int = 10                 # sources per task
     discovery_min_check_interval_seconds: int = 600 # a manual re-check sooner than this reuses the last results
+    # --- automatic monitoring (docs/owner/MONITORING.md) ---------------------
+    # a scheduled check skips a source that was checked successfully less than this many hours ago (each source may
+    # set its own config.min_interval_hours, 1-168): a catch-up run after downtime or two desks watching the same
+    # page never fetch it twice a day
+    discovery_source_min_interval_hours: int = 20
+    # daily check slots (Korea time) must lie inside the window in which the external scheduler calls the Hub
+    # (.github/workflows/agent-monitoring.yml): a free Render instance is asleep the rest of the time
+    monitoring_window_kst: str = "05:00-08:00"
+    # emergency stop of every AUTOMATIC official-source check (admins can also switch it in Admin -> Agents ->
+    # Monitoring with migration 0018). Manual "Check now" by an administrator stays possible.
+    monitoring_stop: bool = False
+    # a monitoring task (several official sites, 1 s between requests) may run this long; other agent tasks keep
+    # agent_task_timeout_seconds
+    monitoring_task_timeout_seconds: int = 600
+    # a transient fetch failure (timeout, connection, HTTP 5xx) of one source is retried once after this many seconds
+    # inside the same check, then counted as a failure (later runs back off 1 h, 2 h ... 24 h)
+    discovery_retry_seconds: int = 20
+    # AI summaries of long new / changed items, when a schedule enables them: at most this many per check
+    discovery_max_summaries_per_check: int = 3
 
     # --- Rate limits (per client IP, per minute; in-process) -----------------
     rate_limit_search_per_minute: int = 30

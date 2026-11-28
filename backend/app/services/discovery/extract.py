@@ -61,12 +61,16 @@ def effective_open_status(stored: str, extracted: dict[str, Any] | None, today: 
     if stored == "closed":
         return "closed", reason or "closed"
     t = today.isoformat()
-    dates = [d["date"] for d in (f.get("deadlines") or []) if d.get("date")] + \
+    # only verified deadlines decide (see analyse); guessed years leave the status unknown
+    dates = [d["date"] for d in (f.get("deadlines") or [])
+             if d.get("date") and d.get("verified", not d.get("year_assumed"))] + \
         ([f["next_deadline"]] if f.get("next_deadline") else [])
     if dates and not any(d >= t for d in dates):
         return "closed", "deadline_passed"
     if any(d >= t for d in dates) and "deadline_before_published" not in (f.get("flags") or []):
         return "open", "deadline_in_future"
+    if reason == "deadline_year_uncertain":
+        return "unknown", reason
     return "unknown", "open_stated_no_deadline" if reason == "source_says_open" else "no_deadline"
 
 
@@ -172,17 +176,25 @@ def analyse(title: str, text: str, *, published_on: str | None, links: list[dict
         if not apply:
             flags.append("missing_application_link")
 
-    # open only when the source supports it
-    future = sorted(d["date"] for d in deadlines if d["date"] >= today.isoformat())
-    past = [d for d in deadlines if d["date"] < today.isoformat()]
+    # open only when the source supports it. Expiry follows VERIFIED deadlines only: the year is written, or it is
+    # the year of the notice's own posting date and the date does not fall before that posting date ("11. 29." in a
+    # notice posted on 2026-11-23). A guessed year (no posting date, or a date that would precede it, e.g. "~1/5" in a
+    # December notice) neither opens nor closes an item.
+    for d in deadlines:
+        d["verified"] = not d.get("year_assumed") or bool(published_on and d["date"] >= published_on)
+    verified = [d for d in deadlines if d["verified"]]
+    future = sorted(d["date"] for d in verified if d["date"] >= today.isoformat())
+    past = [d for d in verified if d["date"] < today.isoformat()]
     if CLOSED.search(text) or CLOSED.search(title):
         open_status, reason = "closed", "source_says_closed"
     elif future and "deadline_before_published" not in flags:
         open_status, reason = "open", "deadline_in_future"
-    elif deadlines and past and not future:
+    elif verified and past and not future:
         open_status, reason = "closed", "deadline_passed"
     elif OPEN.search(text) or OPEN.search(title):
         open_status, reason = "open", "source_says_open"
+    elif deadlines and not verified:
+        open_status, reason = "unknown", "deadline_year_uncertain"
     else:
         open_status, reason = "unknown", "no_deadline"
     if open_status == "open" and "year_assumed" in flags:

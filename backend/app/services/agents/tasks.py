@@ -81,6 +81,10 @@ class TaskCancelled(Exception):
     pass
 
 
+class MonitoringStopped(TaskCancelled):
+    """The emergency stop of automatic monitoring was switched on while a scheduled check waited or ran."""
+
+
 class TaskTimeout(AppError):
     status_code, code = 504, "timeout"
 
@@ -138,19 +142,30 @@ class AgentTaskService:
         self.settings = svc.settings
         self.tools = ToolRegistry()
         self.worker_id = "inline"
+        self._controls_missing_until = 0.0
+        from app.services.agents.monitoring import MonitoringControl
+
+        self.monitoring = MonitoringControl(svc.settings, getattr(svc, "runtime_flags", None))
 
     # ================================================================== pause (migration 0017)
     def paused_agents(self) -> set[str]:
+        if time.monotonic() < self._controls_missing_until:
+            return set()
         try:
             rows, _ = self.store.select("agent_controls", Query(eq={"paused": True}, cols="agent_id", limit=50))
-        except Exception:  # noqa: BLE001 - migration 0017 not applied: nothing can be paused
+        except Exception as exc:  # noqa: BLE001 - migration 0017 not applied: nothing can be paused
+            code = str((getattr(exc, "details", None) or {}).get("db_code") or "")
+            if code in ("PGRST205", "42P01") or "unknown table" in str(exc).lower():
+                self._controls_missing_until = time.monotonic() + 300     # ask again in 5 minutes, not on every request
             return set()
         return {r["agent_id"] for r in rows}
 
     # ================================================================== directory
     def directory(self, user: AuthUser | None) -> list[dict[str, Any]]:
         states = self.agent_states(user)
-        schedules = {(s["agent_id"]) for s in self._schedules() if s["enabled"] and self.settings.agent_schedules_enabled}
+        stopped = self.monitoring.stopped()
+        schedules = {(s["agent_id"]) for s in self._schedules() if s["enabled"] and self.settings.agent_schedules_enabled
+                     and not (stopped and s["task_type"] in ADMIN_TASKS)}
         checking = self.monitoring_activity()
         paused = self.paused_agents()
         known: dict[str, str | None] = {}
@@ -206,17 +221,25 @@ class AgentTaskService:
                            last_error=s.get("last_error"), consecutive_failures=s.get("consecutive_failures", 0))
             src_out.append(row)
         scheds = []
+        stopped = self.monitoring.stopped()
+        paused = agent.id in self.paused_agents()
         for s in self._schedules():
             if s["agent_id"] != agent.id:
                 continue
-            state = "active" if s["enabled"] and self.settings.agent_schedules_enabled else \
-                "off_on_server" if s["enabled"] and admin else "disabled"     # server settings: admins only
+            check = s["task_type"] in ADMIN_TASKS
+            runs = s["enabled"] and self.settings.agent_schedules_enabled and not paused and not (check and stopped)
+            # why an enabled schedule does not run is a server setting: admins only, everyone else sees "disabled"
+            state = "active" if runs else "disabled" if not (s["enabled"] and admin) else \
+                "off_on_server" if not self.settings.agent_schedules_enabled else "stopped" if check and stopped else "paused"
             row = dict(task_type=s["task_type"], state=state, interval_minutes=s.get("interval_minutes"),
+                       time_kst=(s.get("params") or {}).get("time_kst"),
                        last_run_at=s.get("last_run_at"), last_success_at=s.get("last_success_at"),
                        next_run_at=s.get("next_run_at") if state == "active" else None)
             if admin:
+                st = s.get("state") or {}
                 row.update(id=s["id"], enabled=s["enabled"], last_error=s.get("last_error"),
-                           params=s.get("params") or {})
+                           params=s.get("params") or {}, late_minutes=st.get("late_minutes"),
+                           missed_slots=st.get("missed_slots"))
             scheds.append(row)
         checks = [s["last_checked_at"] for s in sources if s.get("last_checked_at")]
         successes = [s["last_success_at"] for s in sources if s.get("last_success_at")]
@@ -226,9 +249,31 @@ class AgentTaskService:
             last_checked_at=max(checks) if checks else None, last_success_at=max(successes) if successes else None)
         if admin:
             out["schedules_enabled_on_server"] = self.settings.agent_schedules_enabled
+            out["monitoring_stop"] = self.monitoring.stop_state()
+            out["window_kst"] = self.settings.monitoring_window_kst
+            out["paused"] = paused
             if agent.id in DISCOVERY_AGENTS:
                 out["candidates_waiting"] = len(self.svc.discovery.candidates(agent_id=agent.id, limit=200))
+                out |= self._recent_checks(agent.id)
         return out
+
+    def _recent_checks(self, agent_id: str) -> dict[str, Any]:
+        """Admins: what monitoring found this week and how the last check ended (scheduled or manual)."""
+        week = (datetime.now(UTC) - timedelta(days=7)).isoformat()
+        ids = [s["id"] for s in self.svc.discovery.list_sources(agent_id)]
+        found = []
+        if ids:
+            found, _ = self.store.select("discovered_items", Query(in_={"source_id": ids}, gte={"first_seen_at": week},
+                                                                   is_null={"duplicate_of": True}, cols="id", limit=500))
+        rows, _ = self.store.select("agent_tasks", Query(eq={"agent_id": agent_id}, in_={"task_type": sorted(ADMIN_TASKS)},
+                                                         order=[("created_at", True)], limit=5,
+                                                         cols="id,status,completed_at,requested_by,error_code,"
+                                                              "error_message,output"))
+        last = next((r for r in rows if r["status"] in FINISHED), None)
+        return dict(new_7d=len(found), last_check=None if last is None else dict(
+            status=last["status"], completed_at=last.get("completed_at"), scheduled=last.get("requested_by") is None,
+            error_code=last.get("error_code"), error_message=(last.get("error_message") or "")[:300] or None,
+            new_count=(last.get("output") or {}).get("new_count"), updated_count=(last.get("output") or {}).get("updated_count")))
 
     def agent_states(self, user: AuthUser | None) -> dict[str, dict[str, Any]]:
         """Backend-owned state per agent for this viewer: working / waiting / completed / error / idle."""
@@ -370,6 +415,9 @@ class AgentTaskService:
         except DuplicateError:
             existing = self._active_duplicate(user, idempotency_key)
             if existing is None:
+                if task_type in ADMIN_TASKS:     # one check per desk at a time (migration 0020's unique index)
+                    raise Conflict("A check of these official websites is already running; its result will appear "
+                                   "here.", code="check_running") from None
                 raise
             return self.view(existing)
         if delegated_from:
@@ -516,9 +564,17 @@ class AgentTaskService:
         cur = get_one(self.store, "agent_tasks", id=task["id"]) or {}
         if cur.get("cancel_requested"):
             raise TaskCancelled()
-        if time.monotonic() - started > self.settings.agent_task_timeout_seconds:
-            raise TaskTimeout(f"The task took longer than {self.settings.agent_task_timeout_seconds} s and was stopped.")
+        if self._scheduled_check(task) and self.monitoring.stopped():
+            raise MonitoringStopped()
+        limit = self.settings.monitoring_task_timeout_seconds if task["task_type"] in ADMIN_TASKS else \
+            self.settings.agent_task_timeout_seconds
+        if time.monotonic() - started > limit:
+            raise TaskTimeout(f"The task took longer than {limit} s and was stopped.")
         self.store.update("agent_tasks", dict(stage=stage, heartbeat_at=now_iso()), {"id": task["id"]})
+
+    @staticmethod
+    def _scheduled_check(task: dict[str, Any]) -> bool:
+        return task["task_type"] in ADMIN_TASKS and not task.get("requested_by") and bool(task.get("schedule_id"))
 
     def _owner(self, task: dict[str, Any]) -> AuthUser | None:
         if not task.get("requested_by"):
@@ -551,6 +607,11 @@ class AgentTaskService:
             ctx.checkpoint("working")
             output = HANDLERS[task["task_type"]](self, ctx, task)
             ctx.checkpoint("finishing")
+        except MonitoringStopped:
+            self._finish(task, "cancelled", stage="stopped", error=("monitoring_stopped", "Automatic monitoring was "
+                                                                    "stopped by an administrator (emergency stop)."))
+            self._event(task, agent.id, "cancel", None, "Stopped: automatic monitoring is switched off (emergency stop)")
+            return
         except TaskCancelled:
             self._finish(task, "cancelled", stage="cancelled")
             self._event(task, agent.id, "cancel", None, "Stopped: cancelled by you")
@@ -645,14 +706,24 @@ class AgentTaskService:
                     items=[self._schedule_view(s) for s in self._schedules()])
 
     def first_run(self, s: dict[str, Any], now: datetime) -> datetime:
-        """When a schedule that was just switched on runs first: a weekly schedule at the next weekly slot (anchor in
-        Korea time + its stagger), so the official sources are never all asked at once; others right away."""
+        """When a schedule that was just switched on runs first: at its own Korea-time slot (params.time_kst) for daily
+        to weekly schedules; else a weekly schedule at the next weekly slot (anchor + stagger), so the official sources
+        are never all asked at once; others right away."""
+        from app.services.agents.monitoring import next_slot
+
+        p = s.get("params") or {}
+        if p.get("time_kst"):
+            slot = next_slot(p["time_kst"], now)
+            if int(s.get("interval_minutes") or 0) == WEEK and p.get("weekday") in _DAYS:
+                while slot.astimezone(KST_TZ).weekday() != _DAYS.index(p["weekday"]):
+                    slot += timedelta(days=1)
+            return slot
         if int(s.get("interval_minutes") or 0) != WEEK:
             return now
         day, hh, mm = weekly_anchor(self.settings.discovery_weekly_anchor)
         local = now.astimezone(KST_TZ)
         slot = (local - timedelta(days=(local.weekday() - day) % 7)).replace(hour=hh, minute=mm, second=0, microsecond=0)
-        slot += timedelta(minutes=int((s.get("params") or {}).get("stagger_minutes") or 0))
+        slot += timedelta(minutes=int(p.get("stagger_minutes") or 0))
         while slot <= local:
             slot += timedelta(days=7)
         return slot.astimezone(UTC)
@@ -660,31 +731,46 @@ class AgentTaskService:
     @staticmethod
     def _schedule_view(s: dict[str, Any]) -> dict[str, Any]:
         a = AGENTS.get(s["agent_id"])
+        st = s.get("state") or {}
         return {k: s.get(k) for k in ("id", "agent_id", "task_type", "enabled", "interval_minutes", "last_run_at",
                                       "last_success_at", "next_run_at", "last_error", "updated_at")} | dict(
-            agent_name=a.name if a else s["agent_id"], params=s.get("params") or {})
+            agent_name=a.name if a else s["agent_id"], params=s.get("params") or {},
+            time_kst=(s.get("params") or {}).get("time_kst"), late_minutes=st.get("late_minutes"),
+            missed_slots=st.get("missed_slots"))
 
     def update_schedule(self, admin: AuthUser, schedule_id: str, *, enabled: bool | None,
                         interval_minutes: int | None, urls: list[str] | None,
-                        params: dict[str, Any] | None = None) -> dict[str, Any]:
+                        params: dict[str, Any] | None = None, time_kst: str | None = None) -> dict[str, Any]:
+        from app.services.agents.monitoring import SLOT_INTERVALS, check_time
+
         s = get_one(self.store, "agent_schedules", id=schedule_id)
         if s is None:
             raise NotFound("Schedule not found.")
         patch: dict[str, Any] = dict(updated_by=admin.id)
-        if enabled is not None:
-            patch["enabled"] = enabled
-            if enabled and not s["enabled"]:
-                after = dict(s) | {k: v for k, v in (("interval_minutes", interval_minutes),) if v is not None}
-                patch["next_run_at"] = self.first_run(after, datetime.now(UTC)).isoformat()
         if interval_minutes is not None:
             if not 60 <= interval_minutes <= 10080:
                 raise ValidationFailed("interval_minutes must be between 60 and 10080.")
             patch["interval_minutes"] = interval_minutes
+        new_params = dict(s.get("params") or {})
         if urls is not None:
             self._check_urls(urls)
-            patch["params"] = dict(s.get("params") or {}) | {"urls": urls}
+            new_params["urls"] = urls
         if params:
-            patch["params"] = dict(patch.get("params") or s.get("params") or {}) | self._check_schedule_params(s, params)
+            new_params |= self._check_schedule_params(s, params)
+        if time_kst is not None:
+            new_params["time_kst"] = check_time(time_kst, self.settings.monitoring_window_kst)
+        if new_params.get("time_kst") and int(patch.get("interval_minutes", s["interval_minutes"])) not in SLOT_INTERVALS:
+            raise ValidationFailed("A schedule with a time of day runs daily, every 2 or 3 days, or weekly "
+                                   "(interval_minutes 1440, 2880, 4320 or 10080).")
+        if new_params != (s.get("params") or {}):
+            patch["params"] = new_params
+        after = dict(s) | {k: v for k, v in patch.items() if k in ("interval_minutes", "params")}
+        if enabled is not None:
+            patch["enabled"] = enabled
+        turning_on = enabled is True and not s["enabled"]
+        moved = s["enabled"] and enabled is not False and (time_kst is not None or interval_minutes is not None)
+        if turning_on or moved:                 # the next run follows the (new) Korea-time slot
+            patch["next_run_at"] = self.first_run(after, datetime.now(UTC)).isoformat()
         rows = self.store.update("agent_schedules", patch, {"id": schedule_id})
         self.store.insert("audit_log", dict(action="agent_schedule.update", entity_type="agent_schedule",
                                             entity_id=schedule_id, actor_id=admin.id,
@@ -750,38 +836,69 @@ class AgentTaskService:
                                                             cols="id", limit=1))
         return bool(rows)
 
-    def run_due_schedules(self) -> dict[str, Any]:
-        """Called by the scheduler hook (run-due). Does nothing unless switched on globally AND per schedule."""
+    def run_due_schedules(self, *, monitoring_only: bool = False) -> dict[str, Any]:
+        """Called by the scheduler hooks (run-due, monitoring tick). Does nothing unless switched on globally AND per
+        schedule; official-source checks also stop with the emergency stop.
+
+        * Order: due schedules in slot order (the planned Korea-time stagger is kept when several are due at once).
+        * Duplicate calls: a schedule is claimed with a compare-and-set on ``updated_at``; two calls at the same moment
+          queue it once (and the active-task index of migration 0014 dedupes the task itself).
+        * Missed slots (the Hub was asleep or down): the check runs ONCE at the next call, and the next slot stays on
+          the Korea-time cadence; how late and how many slots were missed is kept for the admins."""
         if not self.settings.agent_schedules_enabled:
             return dict(enabled=False, queued=0)
+        stopped = self.monitoring.stopped()
         now = datetime.now(UTC)
         queued = postponed = 0
         paused = self.paused_agents()
-        for s in self._schedules():
-            if s["agent_id"] in paused:
+        rows = sorted(self._schedules(), key=lambda r: r.get("next_run_at") or "")
+        for s in rows:
+            check = s["task_type"] in ADMIN_TASKS
+            if (monitoring_only and not check) or (check and stopped) or s["agent_id"] in paused:
                 continue
             if not s["enabled"] or (s.get("next_run_at") and datetime.fromisoformat(s["next_run_at"]) > now):
                 continue
-            if s["task_type"] in ADMIN_TASKS and self._content_work_pending():
+            if check and self._content_work_pending():
                 # official-source checks only start when the worker has capacity: try again in 15 minutes
                 self.store.update("agent_schedules", dict(next_run_at=(now + timedelta(minutes=15)).isoformat()),
                                   {"id": s["id"]})
                 postponed += 1
                 continue
-            # fixed cadence: the next slot follows the planned one (a late tick neither drifts nor catches up twice)
-            step = timedelta(minutes=s["interval_minutes"])
-            nxt_dt = (datetime.fromisoformat(s["next_run_at"]) if s.get("next_run_at") else now) + step
-            while nxt_dt <= now:
-                nxt_dt += step
-            nxt = nxt_dt.isoformat()
-            self.store.update("agent_schedules", dict(last_run_at=now.isoformat(), next_run_at=nxt), {"id": s["id"]})
+            planned = datetime.fromisoformat(s["next_run_at"]) if s.get("next_run_at") else now
+            nxt, missed = self._advance(s, planned, now)
+            late = int((now - planned).total_seconds() // 60)
+            state = dict(s.get("state") or {}) | dict(last_slot=planned.isoformat(), missed_slots=missed,
+                                                      late_minutes=late if late >= 30 else 0)
+            claim = {"id": s["id"]} | ({"updated_at": s["updated_at"]} if s.get("updated_at") else {})
+            won = self.store.update("agent_schedules", dict(last_run_at=now.isoformat(), next_run_at=nxt.isoformat(),
+                                                            state=state), claim)
+            if not won:                # another scheduler call claimed this slot a moment ago
+                continue
+            if missed or late >= 30:
+                log.info("schedule %s/%s ran %d min late, %d slot(s) missed: caught up once", s["agent_id"],
+                         s["task_type"], late, missed)
             try:
                 self.create(None, s["agent_id"], s["task_type"], {}, idempotency_key=f"schedule:{s['id']}",
                             schedule_id=s["id"])
                 queued += 1
             except AppError as exc:
                 self.store.update("agent_schedules", dict(last_error=exc.message[:500]), {"id": s["id"]})
-        return dict(enabled=True, queued=queued, postponed=postponed)
+        return dict(enabled=True, stopped=stopped, queued=queued, postponed=postponed)
+
+    def _advance(self, s: dict[str, Any], planned: datetime, now: datetime) -> tuple[datetime, int]:
+        from app.services.agents.monitoring import advance, parse_hhmm
+
+        interval = int(s["interval_minutes"])
+        time_kst = (s.get("params") or {}).get("time_kst")
+        nxt, missed = advance(planned, interval, now)
+        if time_kst and interval % 1440 == 0:
+            # back on the Korea-time slot even if the stored slot moved (postponed by 15 min, edited, older rows)
+            hh, mm = parse_hhmm(time_kst)
+            local = nxt.astimezone(KST_TZ).replace(hour=hh, minute=mm, second=0, microsecond=0)
+            while local <= now:
+                local += timedelta(minutes=interval)
+            nxt = local.astimezone(UTC)
+        return nxt, missed
 
     # ================================================================== retention
     def purge_expired(self) -> int:

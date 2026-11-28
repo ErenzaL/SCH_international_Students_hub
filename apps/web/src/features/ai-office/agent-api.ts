@@ -88,11 +88,16 @@ export interface MonitoredSource {
   consecutive_failures?: number;
 }
 
+export type ScheduleStateName = "active" | "disabled" | "off_on_server" | "stopped" | "paused";
+
 export interface MonitoredSchedule {
   task_type: string;
-  /** active = runs automatically; off_on_server = enabled but the server switch is off; disabled */
-  state: "active" | "disabled" | "off_on_server";
+  /** active = runs automatically; disabled; for admins also why an enabled schedule does not run:
+   *  off_on_server (AGENT_SCHEDULES_ENABLED is off), stopped (emergency stop), paused (the desk is paused) */
+  state: ScheduleStateName;
   interval_minutes: number | null;
+  /** Korea-time slot of a daily (to weekly) schedule */
+  time_kst?: string | null;
   last_run_at: string | null;
   last_success_at: string | null;
   next_run_at: string | null;
@@ -100,6 +105,29 @@ export interface MonitoredSchedule {
   id?: string;
   enabled?: boolean;
   last_error?: string | null;
+  params?: Record<string, unknown>;
+  late_minutes?: number | null;
+  missed_slots?: number | null;
+}
+
+export interface MonitoringStop {
+  stopped: boolean;
+  from_env: boolean;
+  switch_available: boolean | null;
+  note: string | null;
+  changed_at: string | null;
+}
+
+export interface LastCheck {
+  task_id?: string;
+  status: "completed" | "failed" | "cancelled";
+  completed_at: string | null;
+  scheduled: boolean;
+  error_code: string | null;
+  error_message: string | null;
+  new_count: number | null;
+  updated_count: number | null;
+  skipped?: { name: string; reason: string }[];
 }
 
 export interface MonitoringStatus {
@@ -113,6 +141,45 @@ export interface MonitoringStatus {
   // admins only
   schedules_enabled_on_server?: boolean;
   candidates_waiting?: number;
+  monitoring_stop?: MonitoringStop;
+  window_kst?: string;
+  paused?: boolean;
+  new_7d?: number;
+  last_check?: LastCheck | null;
+}
+
+export interface MonitoringDesk {
+  agent_id: string;
+  name: string;
+  title: string;
+  character_id: string;
+  paused: boolean;
+  schedule: (MonitoredSchedule & { id: string; enabled: boolean }) | null;
+  sources: {
+    total: number; enabled: number; failing: number; blocked: number; last_checked_at: string | null;
+    last_success_at: string | null; last_failure: { at: string | null; source: string; error: string | null; failures: number } | null;
+  };
+  items: { new_7d: number; changed_7d: number; awaiting_review: number };
+  running: {
+    task_id: string; status: "queued" | "running"; stage: string | null; started_at: string | null; scheduled: boolean;
+    progress: { sources_total?: number; sources_done?: number; items_found?: number; new?: number; updated?: number; current?: string };
+  } | null;
+  last_check: LastCheck | null;
+}
+
+export interface MonitoringOverview {
+  checked_at: string;
+  timezone: string;
+  window_kst: string;
+  server_switch: boolean;
+  scheduler_configured: boolean;
+  scheduler_last_call_at: string | null;
+  stop: MonitoringStop;
+  ai: { summaries_enabled: string[]; calls_today?: number; estimated_cost_today_usd?: number | null; background_ai_stopped?: boolean };
+  source_min_interval_hours: number;
+  plan: { agent_id: string; task_type: string; time_kst: string }[];
+  desks: MonitoringDesk[];
+  reuse: { agent_id: string; name: string; title: string; mode: "reuses" | "escalates" }[];
 }
 
 export interface FoundDate {
@@ -287,9 +354,34 @@ export const agentApi = {
   monitoring: (agentId: string) => call<MonitoringStatus>("GET", `/api/v1/agents/${agentId}/monitoring`),
   updateSource: (sourceId: string, patch: { enabled?: boolean; reset_failures?: boolean }) =>
     api.patch<MonitoredSource>(`/api/v1/admin/discovery/sources/${sourceId}`, patch),
-  updateSchedule: (scheduleId: string, patch: { enabled: boolean }) =>
+  updateSchedule: (scheduleId: string, patch: { enabled?: boolean; time_kst?: string; interval_minutes?: number }) =>
     api.patch<MonitoredSchedule>(`/api/v1/admin/agent-schedules/${scheduleId}`, patch),
+  // admin: every monitoring desk at a glance, and the emergency stop of automatic checks
+  monitoringOverview: () => api.get<MonitoringOverview>("/api/v1/admin/monitoring"),
+  setMonitoringStop: (stopped: boolean, note?: string) =>
+    api.put<MonitoringStop>("/api/v1/admin/monitoring/stop", { stopped, note: note || undefined }),
 };
+
+/** "05:00-08:00" -> every 10 minutes inside the window (the scheduler only calls the Hub then). */
+export function slotOptions(window = "05:00-08:00"): string[] {
+  const m = /^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/.exec(window);
+  const lo = m ? Number(m[1]) * 60 + Number(m[2]) : 300;
+  const hi = m ? Number(m[3]) * 60 + Number(m[4]) : 480;
+  const out: string[] = [];
+  for (let t = Math.ceil(lo / 10) * 10; t < hi; t += 10) out.push(`${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`);
+  return out;
+}
+
+/** A moment in Korea time, e.g. "29 Nov 2026, 05:00", whatever the viewer's own time zone. */
+export function fmtKst(iso: string | null | undefined, locale?: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const lang = locale ?? (typeof document !== "undefined" ? document.documentElement.lang || undefined : undefined);
+  return new Intl.DateTimeFormat(lang, { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }).format(d);
+}
+
+export const SCHEDULE_INTERVALS = [1440, 2880, 4320, 10080] as const;
 
 const TASK_POLL_MS = 2500;
 

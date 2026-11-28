@@ -37,6 +37,8 @@ ap.add_argument("--embedding", choices=["e5_onnx", "hash"], default="e5_onnx")
 ap.add_argument("--offline", action="store_true")
 ap.add_argument("--synthetic-web", action="store_true", help="official websites replaced by scripts/synthetic_web.py (no real data, nothing leaves)")
 ap.add_argument("--schedules", action="store_true", help="agent schedules may run (an administrator still enables each one)")
+ap.add_argument("--reuse", action="store_true", help="restart against the same database and accounts (the --info file of the run "
+                                                     "before): a stand-in for a Render restart")
 a = ap.parse_args()
 REST, SECRET, PSQL = os.environ["SCH_IT_REST_URL"], os.environ["SCH_IT_JWT_SECRET"], os.environ["SCH_IT_PSQL"]
 
@@ -58,19 +60,22 @@ from app.services.ingestion.fetcher import GuardedFetcher  # noqa: E402
 PASSWORD = secrets.token_urlsafe(16)
 CRON = secrets.token_urlsafe(32)
 WEB = [f"http://127.0.0.1:{a.web}", f"http://localhost:{a.web}"]
+before = json.loads(Path(a.info).read_text()) if a.reuse else None
+if before:
+    PASSWORD, CRON = before["password"], before["cron"]
 
 
 def sql(q: str) -> None:
     subprocess.run(shlex.split(PSQL) + ["-v", "ON_ERROR_STOP=1", "-c", q], check=True, capture_output=True)
 
 
-users: dict[str, str] = {}
-for name, role in (("super_admin", "super_admin"), ("admin", "admin"), ("supporter_vi", "supporter"), ("reviewer_id", "supporter"), ("student", "student"), ("student2", "student")):
+users: dict[str, str] = dict(before["users"]) if before else {}
+for name, role in (() if before else (("super_admin", "super_admin"), ("admin", "admin"), ("supporter_vi", "supporter"), ("reviewer_id", "supporter"), ("student", "student"), ("student2", "student"))):
     uid = str(uuid.uuid4())
     users[name] = uid
     sql(f"insert into auth.users (id, email) values ('{uid}', '{name}@example.test')")
     sql(f"update public.profiles set role = '{role}', display_name = '{name}', preferred_language_confirmed = true where id = '{uid}'")
-for name, lang in (("supporter_vi", "vi"), ("reviewer_id", "id")):
+for name, lang in (() if before else (("supporter_vi", "vi"), ("reviewer_id", "id"))):
     sql(f"insert into public.supporter_languages (supporter_id, language_code, can_support, can_review_translations) values ('{users[name]}', '{lang}', true, true)")
 
 

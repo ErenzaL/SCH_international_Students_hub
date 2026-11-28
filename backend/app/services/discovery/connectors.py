@@ -126,17 +126,24 @@ def validate_config(kind: str, url: str, config: dict[str, Any]) -> dict[str, An
     """Admin input: only known keys, bounded sizes, selectors that parse."""
     if kind not in KINDS:
         raise ValidationFailed(f"Unknown connector kind '{kind}'.")
+    config = dict(config)
+    common: dict[str, Any] = {}
+    if "min_interval_hours" in config:     # scheduled checks leave the source alone for this long after a success
+        try:
+            common["min_interval_hours"] = max(1, min(int(config.pop("min_interval_hours")), 168))
+        except (TypeError, ValueError) as exc:
+            raise ValidationFailed("min_interval_hours must be a number of hours (1-168).") from exc
     if kind in API_KINDS:
         from app.services.discovery.job_apis import check_config
 
-        return check_config(kind, config)
+        return check_config(kind, config) | common
     allowed = {"max_items", "max_pages", "item_selector", "title_selector", "date_selector", "link_selector",
                "include_url", "follow_items", "skip_selector", "delay_seconds", "content_selector",
                "attachment_selector"}
     unknown = set(config) - allowed
     if unknown:
         raise ValidationFailed(f"Unknown connector settings: {', '.join(sorted(unknown))}.")
-    out: dict[str, Any] = {}
+    out: dict[str, Any] = dict(common)
     if "max_items" in config:
         out["max_items"] = max(1, min(int(config["max_items"]), 30))
     if "max_pages" in config:

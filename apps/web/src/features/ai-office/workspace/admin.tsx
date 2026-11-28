@@ -5,13 +5,14 @@
  * and the official sources with their schedules. The tabs are only offered to admins by the backend and every call
  * here goes to an admin endpoint / admin-only tool, which checks the role again.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  agentApi, useAgentTasks, type MonitoredSchedule, type MonitoredSource,
+  agentApi, fmtKst, useAgentTasks, type MonitoredSchedule, type MonitoredSource, type MonitoringStatus,
 } from "@/features/ai-office/agent-api";
+import { MonitoringStateChip, ScheduleEditor, frequencyKey } from "@/features/ai-office/monitoring-controls";
 import { AgentResultCard, ReviewContext, fmt } from "@/features/ai-office/agent-work";
 import { useWorkspace } from "@/features/ai-office/workspace/context";
 import {
@@ -87,6 +88,7 @@ function SourcesAdminInner() {
     ws.agent.actions.some((a) => a.id === id && a.admin_only && a.kind === "task"));
   return (
     <div className="space-y-5" data-testid="sources-admin">
+      {mon.data && <AutoMonitoringPanel mon={mon.data} onChanged={mon.reload} onReview={() => ws.openTab("review")} />}
       <WorkspaceSection title={t("checkNow")}>
         <p className="text-xs text-muted-foreground">{t("checkNowHint")}</p>
         <AgentActionBar ids={checkIds} variant="default" onDone={() => { void reload(); mon.reload(); }} />
@@ -96,18 +98,14 @@ function SourcesAdminInner() {
       <LoadState loading={mon.loading && !mon.data} error={mon.error} onRetry={mon.reload} />
       {mon.data && (
         <>
-          <WorkspaceSection title={t("schedules")} testId="schedules-admin">
-            {mon.data.schedules_enabled_on_server === false && (
-              <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100" data-testid="server-switch-off">
-                {t("serverOff")}
-              </p>
-            )}
-            {mon.data.schedules.length === 0 ? <EmptyState>{t("noSchedules")}</EmptyState> : (
+          {mon.data.schedules.some((s) => !DISCOVERY_TASKS.includes(s.task_type)) && (
+            <WorkspaceSection title={t("otherSchedules")} testId="schedules-admin">
               <ul className="space-y-2">
-                {mon.data.schedules.map((s) => <li key={s.id ?? s.task_type}><ScheduleRow s={s} onChanged={mon.reload} /></li>)}
+                {mon.data.schedules.filter((s) => !DISCOVERY_TASKS.includes(s.task_type))
+                  .map((s) => <li key={s.id ?? s.task_type}><ScheduleRow s={s} onChanged={mon.reload} /></li>)}
               </ul>
-            )}
-          </WorkspaceSection>
+            </WorkspaceSection>
+          )}
           <WorkspaceSection title={t("sources", { count: mon.data.sources.length })} testId="sources-list-admin">
             {mon.data.sources.length === 0 ? <EmptyState>{t("noSources")}</EmptyState> : (
               <ul className="space-y-2">
@@ -118,6 +116,83 @@ function SourcesAdminInner() {
           </WorkspaceSection>
         </>
       )}
+    </div>
+  );
+}
+
+/** What a monitoring desk does on its own: on / off and why, its Korea-time slot, the last checks, what waits. */
+function AutoMonitoringPanel({ mon, onChanged, onReview }: { mon: MonitoringStatus; onChanged: () => void; onReview: () => void }) {
+  const t = useTranslations("office.ws.auto");
+  const tState = useTranslations("office.ws.schedule");
+  const sched = mon.schedules.find((s) => DISCOVERY_TASKS.includes(s.task_type));
+  const failing = mon.sources.filter((s) => (s.consecutive_failures ?? 0) > 0)
+    .sort((a, b) => (b.last_checked_at ?? "").localeCompare(a.last_checked_at ?? ""))[0];
+  const last = mon.last_check;
+  return (
+    <WorkspaceSection title={t("title")} testId="auto-monitoring">
+      {mon.schedules_enabled_on_server === false && (
+        <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100" data-testid="server-switch-off">
+          {t("serverOff")}
+        </p>
+      )}
+      {mon.monitoring_stop?.stopped && (
+        <p className="rounded-lg bg-red-50 p-2 text-xs text-red-950 dark:bg-red-950/30 dark:text-red-100" data-testid="monitoring-stopped">
+          {t("stopBanner")}
+        </p>
+      )}
+      {mon.paused && (
+        <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100" data-testid="desk-paused">
+          {t("pausedBanner")}
+        </p>
+      )}
+      {!sched ? <EmptyState>{t("noSchedule")}</EmptyState> : (
+        <div className="space-y-3 rounded-xl border border-border p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <MonitoringStateChip state={sched.state} />
+            <span className="text-xs text-muted-foreground">
+              {sched.time_kst ? t("slot", { time: sched.time_kst, frequency: t.has(`freq.${frequencyKey(sched.interval_minutes)}`) ? t(`freq.${frequencyKey(sched.interval_minutes)}`) : "" })
+                : tState(`explain.${sched.state}`)}
+            </span>
+          </div>
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-xs sm:grid-cols-2" data-testid="monitoring-facts">
+            <Fact label={t("nextCheck")} testId="fact-next">{sched.state === "active" && sched.next_run_at ? t("kst", { when: fmtKst(sched.next_run_at) }) : t("notScheduled")}</Fact>
+            <Fact label={t("lastSuccess")} testId="fact-last-success">{mon.last_success_at ? t("kst", { when: fmtKst(mon.last_success_at) }) : t("never")}</Fact>
+            <Fact label={t("lastResult")} testId="fact-last-check">
+              {last ? t("resultLine", { status: t(`status.${last.status}`), fresh: last.new_count ?? 0, changed: last.updated_count ?? 0,
+                by: t(last.scheduled ? "by.schedule" : "by.manual"), when: last.completed_at ? fmtKst(last.completed_at) : "—" }) : t("never")}
+              {last?.error_message && <span className="block text-red-700 dark:text-red-300">{last.error_message}</span>}
+            </Fact>
+            <Fact label={t("lastFailure")} testId="fact-last-failure">
+              {failing ? <span className="text-red-700 dark:text-red-300">{t("failureLine", { source: failing.name, error: failing.last_error ?? "—" })}</span> : t("noFailure")}
+            </Fact>
+            <Fact label={t("newItems")} testId="fact-new">{String(mon.new_7d ?? 0)}</Fact>
+            <Fact label={t("waiting")} testId="fact-waiting">
+              <span className="font-semibold">{mon.candidates_waiting ?? 0}</span>
+              {(mon.candidates_waiting ?? 0) > 0 && (
+                <Button size="sm" variant="link" className="ml-1 h-auto p-0 text-xs" onClick={onReview} data-testid="open-review">{t("openReview")}</Button>
+              )}
+            </Fact>
+            <Fact label={t("now")} testId="fact-now">{mon.checking ? t("nowChecking") : t("nowIdle")}</Fact>
+          </dl>
+          {Boolean(sched.late_minutes) && (
+            <p className="text-[11px] text-muted-foreground" data-testid="late-note">
+              {t("late", { minutes: sched.late_minutes ?? 0, count: sched.missed_slots ?? 0 })}
+            </p>
+          )}
+          {sched.last_error && <p className="text-xs text-red-700 dark:text-red-300">{sched.last_error}</p>}
+          <ScheduleEditor schedule={sched} slotWindow={mon.window_kst} onSaved={onChanged} />
+          <p className="text-[11px] text-muted-foreground">{t("dashboardLink")}</p>
+        </div>
+      )}
+    </WorkspaceSection>
+  );
+}
+
+function Fact({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
+  return (
+    <div data-testid={testId}>
+      <dt className="font-semibold text-muted-foreground">{label}</dt>
+      <dd>{children}</dd>
     </div>
   );
 }

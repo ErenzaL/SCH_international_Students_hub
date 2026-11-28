@@ -1,0 +1,53 @@
+# Free scheduler for the AI Office's automatic official-source checks (docs/owner/MONITORING.md).
+#
+# Once a day it starts shortly before the monitoring window (05:00-08:00 Korea time) and calls the API's protected
+# hook. Each call queues the desks whose Korea-time slot has come (Robo 05:00, Leo 05:10, ... Seo 06:00); while a check
+# runs it calls every 2 minutes, which keeps the free Render instance awake; between slots it waits without calling. It
+# stops when the day's last check is done. If GitHub starts it late, the desks whose slot has passed are checked once,
+# in their order. About 75 minutes of instance time a day with all seven desks on.
+#
+# OFF until you set the repository VARIABLE  SCH_MONITORING = on  (Settings > Secrets and variables > Actions >
+# Variables). It also needs the existing secret CRON_SECRET (same value as on the API). Nothing is checked unless the
+# API has AGENT_SCHEDULES_ENABLED=true and an administrator enabled the desk's schedule. Logs show counts only.
+name: AI Office monitoring
+on:
+  schedule:
+    - cron: "47 19 * * *"   # 04:47 KST (GitHub often starts scheduled runs late; the window absorbs that)
+  workflow_dispatch: {}
+permissions: {}
+concurrency:
+  group: agent-monitoring
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: ${{ vars.SCH_MONITORING == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - name: Run the due official-source checks
+        env:
+          API_URL: ${{ vars.SCH_API_URL || 'https://sch-hub-api.onrender.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not configured; skipping."; exit 0; fi
+          poll=${POLL_SECONDS:-120}
+          deadline=$(( $(date +%s) + ${RUN_MINUTES:-190} * 60 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            # a sleeping free instance wakes on the first request (about a minute); --retry covers that
+            out=$(curl -fsS --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 \
+              -X POST "$API_URL/api/v1/internal/monitoring/tick" -H "X-Cron-Secret: $CRON_SECRET") || {
+              echo "$(date -u +%H:%M)Z the API did not answer; trying again in 2 minutes"; sleep "$poll"; continue; }
+            echo "$(date -u +%H:%M)Z $out"
+            enabled=$(echo "$out" | jq -r '.enabled'); stopped=$(echo "$out" | jq -r '.stopped')
+            active=$(echo "$out" | jq -r '.active'); next=$(echo "$out" | jq -r '.next_due_in_minutes // "none"')
+            if [ "$enabled" != "true" ]; then echo "Automatic checks are switched off on the API (AGENT_SCHEDULES_ENABLED)."; exit 0; fi
+            if [ "$stopped" = "true" ]; then echo "Emergency stop is on; nothing runs."; exit 0; fi
+            if [ "$active" -gt 0 ]; then sleep "$poll"; continue; fi    # a check runs: keep the instance awake
+            if [ "$next" = "none" ]; then echo "Done: no desk is scheduled."; exit 0; fi
+            left=$(( (deadline - $(date +%s)) / 60 ))
+            if [ "$next" -gt "$left" ]; then echo "Done for today: the next check is in ${next} minute(s)."; exit 0; fi
+            # nothing runs: wait (without calling) until shortly before the next slot
+            wait=$(( next * 60 - 60 )); [ "$wait" -lt 60 ] && wait=$poll
+            sleep "$wait"
+          done
+          echo "Stopped at the time limit; a check that did not run is caught up once at the next call."
