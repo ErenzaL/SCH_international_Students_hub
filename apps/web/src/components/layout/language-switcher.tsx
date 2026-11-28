@@ -5,14 +5,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Globe } from "lucide-react";
 import { LOCALES, LOCALE_LABELS } from "@/lib/constants";
-import { matchLocale } from "@/lib/i18n/merge";
 import { hasLocaleCookie, readStoredLocale, saveLocalePreference } from "@/lib/i18n/preference";
+import { useSetLocale } from "@/lib/i18n/use-set-locale";
 import type { LanguageCode } from "@/types/api";
 
 export function LanguageSwitcher() {
   const t = useTranslations("nav");
   const locale = useLocale();
   const router = useRouter();
+  const onChange = useSetLocale();
 
   // If the cookie was cleared but a stored preference exists, restore it once.
   useEffect(() => {
@@ -24,12 +25,6 @@ export function LanguageSwitcher() {
     }
   }, [locale, router]);
 
-  function onChange(value: string) {
-    const next = matchLocale(value) as LanguageCode | null;
-    if (!next) return;
-    saveLocalePreference(next);
-    router.refresh();
-  }
 
   return (
     // sized to the language shown (a select is otherwise as wide as its longest option, "Bahasa Indonesia"):

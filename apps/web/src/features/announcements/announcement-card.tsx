@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarClock, Users } from "lucide-react";
+import { CalendarClock, Languages, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AnnouncementStatusBadge, TestDataBadge } from "@/components/shared/badges";
 import { useCategoryName } from "@/lib/use-category-name";
 import { formatDate } from "@/lib/utils";
 import { LOCALE_LABELS } from "@/lib/constants";
+import { cardText } from "@/features/announcements/display";
 import type { AnnouncementSummary } from "@/types/api";
 
 export function AnnouncementCard({
@@ -21,6 +22,8 @@ export function AnnouncementCard({
   const t = useTranslations("announcements");
   const locale = useLocale();
   const categoryName = useCategoryName();
+  // the reader's language: approved translated title + preview, else the original with a discreet note
+  const text = cardText(a, locale);
 
   return (
     <Card className="transition-shadow hover:shadow-md">
@@ -31,20 +34,19 @@ export function AnnouncementCard({
           {a.is_test_data && <TestDataBadge />}
         </div>
         <CardTitle className="mt-1 text-lg">
-          <Link href={`/announcements/${a.id}`} lang={a.display_title ? locale : a.original_language}
+          <Link href={`/announcements/${a.id}`} lang={text.language}
             className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {a.display_title ?? a.title}
+            {text.title}
           </Link>
         </CardTitle>
-        {a.display_title && (
-          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <span lang={a.original_language}>{a.title}</span>
-            {a.display_title_status === "machine" && <Badge variant="warning">{t("machineTranslated")}</Badge>}
+        {text.translationUnavailable && (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="card-translation-unavailable">
+            <Languages className="size-3.5" aria-hidden /> {t("translationUnavailable")}
           </p>
         )}
       </CardHeader>
       <CardContent className="space-y-3">
-        {a.excerpt && <p className="line-clamp-2 text-sm text-muted-foreground">{a.excerpt}</p>}
+        {text.preview && <p lang={text.language} className="line-clamp-2 text-sm text-muted-foreground">{text.preview}</p>}
         <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
           <div className="flex items-center gap-1">
             <dt className="sr-only">{t("published")}</dt>

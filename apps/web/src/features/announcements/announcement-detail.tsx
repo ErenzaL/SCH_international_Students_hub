@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, BadgeCheck, Bot, CalendarClock, ExternalLink, Languages, ShieldCheck, Users } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ArrowLeft, BadgeCheck, CalendarClock, ExternalLink, Languages, ShieldCheck, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -19,6 +16,7 @@ import { ErrorState, LoadingState } from "@/components/shared/states";
 import { api } from "@/lib/api";
 import { LOCALE_LABELS, LOCALES } from "@/lib/constants";
 import { contentLanguage } from "@/lib/doc-translation";
+import { useSetLocale } from "@/lib/i18n/use-set-locale";
 import { useApi } from "@/lib/use-api";
 import { useCategoryName } from "@/lib/use-category-name";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -27,58 +25,56 @@ import type { AnnouncementDetail as Detail, LanguageCode } from "@/types/api";
 // Release 1: announcements get reviewed translations only in Korean, English and Indonesian
 const NOT_OFFERED: LanguageCode[] = ["vi", "zh-CN"];
 
+/**
+ * One announcement. The ORIGINAL is always shown in full (it is the official text); a reviewer-approved translation
+ * into the site language follows below it. The language is the one global site preference: the header switcher and
+ * "Read in" here change the same setting, and the page follows it without a reload.
+ */
 export function AnnouncementDetail({ id }: { id: string }) {
   const t = useTranslations("announcements");
   const c = useTranslations("common");
-  const locale = useLocale();
   const tr = useTranslations("knowledge.tr");
+  const locale = useLocale();
+  const setLocale = useSetLocale();
   const categoryName = useCategoryName();
-  // reading language: the site language by default; switching it here never changes the profile
-  const [lang, setLang] = useState<LanguageCode>(contentLanguage(null, locale));
-  const [showOriginal, setShowOriginal] = useState(false);
+  const lang = contentLanguage(null, locale);
   const { data: a, error, loading, reload } = useApi<Detail>(`announcement:${id}:${lang}`, () =>
     api.get<Detail>(`/api/v1/announcements/${encodeURIComponent(id)}`, { lang }),
   );
-  const shown = a?.translation && a.translation.language === lang && !showOriginal ? a.translation : null;
-  const originalLabel = a ? LOCALE_LABELS[a.original_language] ?? a.original_language : "";
+  // only a reviewer-approved translation of the current text into THIS language (the API sends nothing else)
+  const shown = a?.translation && a.translation.status === "verified" && a.translation.language === lang
+    && lang !== a.original_language ? a.translation : null;
+  const fallback = !!a && !shown && lang !== a.original_language;
+  const originalLabel = a ? LOCALE_LABELS[a.original_language] ?? a.original_language : "";   // native: "한국어"
+  const originalName = a ? languageName(a.original_language, locale) : "";                    // in a sentence: "Korean"
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link href="/announcements" className="mb-4 inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="size-4" /> {t("backToList")}
       </Link>
-      {loading && !a && <LoadingState rows={4} />}
+      {loading && <LoadingState rows={4} />}
       {!loading && error && <ErrorState error={error} onRetry={reload} />}
-      {a && (
+      {!loading && a && (
         <article className="space-y-6">
           <header className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <AnnouncementStatusBadge status={a.status} />
               <Badge variant="outline">{categoryName(a.category)}</Badge>
               {a.is_test_data && <TestDataBadge />}
-              {shown?.status === "verified" && <Badge variant="success"><BadgeCheck className="size-3.5" aria-hidden /> {tr("verifiedBadge")}</Badge>}
-              {shown?.status === "machine" && <Badge variant="warning"><Bot className="size-3.5" aria-hidden /> {tr("machineBadge")}</Badge>}
-              {!shown && lang !== a.original_language && <Badge variant="muted">{tr("originalBadge", { language: originalLabel })}</Badge>}
             </div>
             <h1 lang={shown ? lang : a.original_language} className="text-2xl font-bold tracking-tight md:text-3xl"
                 data-testid="announcement-title">{shown ? shown.title : a.title}</h1>
-            {shown && <p lang={a.original_language} className="text-sm text-muted-foreground">{tr("originalTitle", { title: a.title })}</p>}
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="space-y-1">
-                <Label htmlFor="ann-lang" className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Languages className="size-3.5" aria-hidden /> {tr("readIn")}
-                </Label>
-                <Select id="ann-lang" value={lang} onChange={(e) => { setLang(e.target.value as LanguageCode); setShowOriginal(false); }}>
-                  {LOCALES.map((l) => (
-                    <option key={l} value={l}>{LOCALE_LABELS[l]}{l === a.original_language ? ` · ${tr("originalShort")}` : ""}</option>
-                  ))}
-                </Select>
-              </div>
-              {a.translation && lang !== a.original_language && (
-                <Button variant="outline" size="sm" onClick={() => setShowOriginal((v) => !v)}>
-                  {showOriginal ? tr("viewTranslation", { language: LOCALE_LABELS[lang] }) : tr("viewOriginal", { language: originalLabel })}
-                </Button>
-              )}
+            <div className="space-y-1">
+              <Label htmlFor="ann-lang" className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Languages className="size-3.5" aria-hidden /> {tr("readIn")}
+              </Label>
+              {/* the site language itself (same preference as the header), not a page-only setting */}
+              <Select id="ann-lang" value={lang} onChange={(e) => setLocale(e.target.value)} className="w-auto">
+                {LOCALES.map((l) => (
+                  <option key={l} value={l} lang={l}>{LOCALE_LABELS[l]}{l === a.original_language ? ` · ${tr("originalShort")}` : ""}</option>
+                ))}
+              </Select>
             </div>
             {a.is_test_data && (
               <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -104,73 +100,45 @@ export function AnnouncementDetail({ id }: { id: string }) {
             </CardContent>
           </Card>
 
-          {shown?.status === "machine" && (
-            <Alert variant="warning" data-testid="machine-notice">
-              <Bot className="size-4" aria-hidden />
-              <AlertTitle>{shown.high_risk ? tr("machineUnverifiedTitle") : tr("machineBadge")}</AlertTitle>
-              <AlertDescription>
-                {shown.high_risk ? tr("machineHighRiskNote", { original: originalLabel }) : tr("machineNote", { original: originalLabel })}
-              </AlertDescription>
-            </Alert>
-          )}
-          {shown?.status === "verified" && (
-            <Alert variant="success">
-              <BadgeCheck className="size-4" aria-hidden />
-              <AlertDescription>{t("reviewedOn", { date: formatDate(shown.reviewed_at, locale) })}</AlertDescription>
-            </Alert>
-          )}
-          {!a.translation && lang !== a.original_language && (
-            <Alert variant="info" data-testid="fallback-notice">
-              <Languages className="size-4" aria-hidden />
-              <AlertTitle>{tr("fallbackTitle", { language: LOCALE_LABELS[lang] })}</AlertTitle>
-              <AlertDescription>
-                {NOT_OFFERED.includes(lang)
-                  ? tr("notOfferedBody", { language: LOCALE_LABELS[lang], original: originalLabel })
-                  : tr("fallbackBody", { original: originalLabel })}
-              </AlertDescription>
-            </Alert>
+          {fallback && (
+            <p className="flex items-start gap-2 text-sm text-muted-foreground" data-testid="fallback-notice">
+              <Languages className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {NOT_OFFERED.includes(lang)
+                ? t("translationNotOffered", { language: LOCALE_LABELS[lang], original: originalName })
+                : t("translationNotAvailable", { language: LOCALE_LABELS[lang], original: originalName })}
+            </p>
           )}
 
-          <section aria-labelledby="orig-h">
-            <h2 id="orig-h" className="mb-2 text-lg font-semibold">
-              {shown ? tr("translatedTextHeading", { language: LOCALE_LABELS[lang] })
-                : t("originalText", { language: originalLabel })}
+          {/* 1. the official original, always first and complete */}
+          <section aria-labelledby="orig-h" className="space-y-2" data-testid="announcement-original">
+            <h2 id="orig-h" className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("originalSection")} · <span lang={a.original_language}>{originalLabel}</span>
             </h2>
-            <div lang={shown ? lang : a.original_language} data-testid="announcement-body"
-                 className="whitespace-pre-wrap rounded-lg border border-border bg-card p-5 leading-relaxed">
-              {shown ? shown.body : a.body}
+            <div lang={a.original_language} data-testid={shown ? undefined : "announcement-body"}
+                 className="whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-5 leading-relaxed">
+              {shown && <p className="mb-3 font-semibold">{a.title}</p>}
+              {a.body}
             </div>
           </section>
 
-          <section aria-labelledby="tr-h" className="space-y-3">
-            <h2 id="tr-h" className="text-lg font-semibold">
-              {t("translations")}
-            </h2>
-            {a.translations.length === 0 ? (
-              <p className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
-                {t("noTranslations")}
-              </p>
-            ) : (
-              a.translations.map((tr) => (
-                <Card key={tr.language}>
-                  <CardHeader>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="success">{t("humanReviewed")}</Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {LOCALE_LABELS[tr.language]} · {t("reviewedOn", { date: formatDate(tr.reviewed_at, locale) })}
-                      </span>
-                    </div>
-                    <CardTitle lang={tr.language}>{tr.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div lang={tr.language} className="whitespace-pre-wrap leading-relaxed">
-                      {tr.body}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </section>
+          {/* 2. the reviewer-approved translation into the reader's language, below the original */}
+          {shown && (
+            <section aria-labelledby="tr-h" className="space-y-2" data-testid="announcement-translation">
+              <h2 id="tr-h" className="flex flex-wrap items-center gap-x-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                <span>{t("translationSection", { language: LOCALE_LABELS[lang] })}</span>{" "}
+                <span aria-hidden>·</span>{" "}
+                <span className="inline-flex items-center gap-1 normal-case tracking-normal text-emerald-700" data-testid="translation-status">
+                  <BadgeCheck className="size-4" aria-hidden /> {t("reviewedStatus")}
+                  {shown.reviewed_at && <>{" "}<span className="font-normal text-muted-foreground">· {formatDate(shown.reviewed_at, locale)}</span></>}
+                </span>
+              </h2>
+              <div lang={lang} data-testid="announcement-body"
+                   className="whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-5 leading-relaxed">
+                {shown.body}
+              </div>
+              <p className="text-xs text-muted-foreground">{t("officialOriginalNote", { language: originalName })}</p>
+            </section>
+          )}
 
           <section aria-labelledby="src-h">
             <Card>
@@ -209,6 +177,15 @@ export function AnnouncementDetail({ id }: { id: string }) {
       )}
     </div>
   );
+}
+
+/** A language's name in the reader's language ("Korean", "Korea", "한국어"), for use inside a sentence. */
+function languageName(code: string, uiLocale: string): string {
+  try {
+    return new Intl.DisplayNames([uiLocale], { type: "language" }).of(code) ?? LOCALE_LABELS[code as LanguageCode] ?? code;
+  } catch {
+    return LOCALE_LABELS[code as LanguageCode] ?? code;
+  }
 }
 
 function Fact({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
