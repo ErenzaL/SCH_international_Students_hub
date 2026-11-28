@@ -193,7 +193,7 @@ Any other HTTPS scheduler can call the same hook with the header `X-Cron-Secret`
 | PostgreSQL + PostgREST, production schema 0001–0015 | **104 passed**, 0 failed, 23 skipped (0016–0020 features); 0015 + 0020 only: **108 passed**, 0 failed |
 | SQL behaviour suites, incl. new `behavior_test_daily_monitoring.sql` (plan, one check per desk, re-applying 0020) | all passed |
 | Web unit tests, type check, lint | **274 / 274**, clean, clean |
-| Browser journey `monitor` (local stack, synthetic official sites, the real workflow script) | see §10 |
+| Browser journey `monitor` (local stack, synthetic official sites, the real workflow script, 3 simultaneous hook calls, emergency stop, API killed during a check and restarted) | **30 / 30**; log `docs/final-release/evidence/monitoring-e2e-2026-11-28.log` |
 
 How the requested scenarios are covered:
 
@@ -214,7 +214,17 @@ How the requested scenarios are covered:
 
 ## 10. Screenshots
 
-Folder: `docs/final-release/screenshots/monitoring/` (local stack, synthetic data).
+Folder: `docs/final-release/screenshots/monitoring/` (local stack, synthetic data):
+
+| File | Shows |
+|---|---|
+| `monitoring-1-off.png` | the dashboard before activation: seven desks, all off |
+| `monitoring-2-on.png` | all desks on, each with its Korea-time slot and next check |
+| `monitoring-3-running.png` | a check in progress ("Checking 0 of 3 sources"), the next desks queued |
+| `monitoring-4-after-run.png` | after the morning run: last success, failures (404 of a source), found and waiting counts, lateness |
+| `monitoring-5-robo-sources.png` | Robo's Sources tab: automatic monitoring panel, schedule editor, manual check |
+| `monitoring-6-stopped.png` | the emergency stop with its reason |
+| `monitoring-7-ko.png` | the dashboard in Korean |
 
 ## 11. Activation (each step needs your approval)
 
