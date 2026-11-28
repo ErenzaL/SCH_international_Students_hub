@@ -1,0 +1,40 @@
+== autotr
+PASS  a worker credential for this journey  
+PASS  the original language is not offered as a target  
+PASS  nothing is queued before approval  
+PASS  publication queued English and Indonesian once, for the GPU worker  
+PASS  the panel shows the real job state, not a disabled button  
+PASS  worker --check with translategemma:12b  
+      drain: 6.5 s
+PASS  both drafts were made by TranslateGemma and wait for review  
+      id: 24 Februari 2027 (Rabu) pukul 10:00, proses masuk asrama akan dimulai. Barang-barang yang diperlukan: Paspor, kartu registrasi orang asing (ARC), kontrak asrama. Biaya asrama sebesar 1.250.000 won harus dibayarkan paling lambat 20 Februari.
+PASS  the Indonesian draft keeps the date, time, fee, link, e-mail and phone  
+PASS  students do not see an unreviewed draft  
+PASS  the reviewer's editor is filled with the draft  
+PASS  a reviewer of another language cannot approve it  
+PASS  the reviewer approves  
+PASS  the Indonesian page shows the reviewed translation  
+PASS  English: the original with 'not available yet' (the draft is not reviewed)  
+PASS  asking again for the unchanged English draft creates no job and no inference  
+== gpuops
+PASS  worker credential (token written to an owner-only file, never printed)  
+PASS  API unavailable: worker stops cleanly, the job stays queued with no attempt used  
+PASS  invalid model: a Qwen worker takes no announcement job  
+PASS  invalid model: --check reports a model that is not installed  
+PASS  not enough free GPU memory: no job taken, no attempt used  
+PASS  duplicate request: the same job, no second one  
+PASS  worker offline: 'Waiting for the GPU worker'  
+PASS  the worker is back: TranslateGemma drafts it, private, needs review  
+      en: The Central Library will be open from December 21, 2026 to February 28, 2027, with operating hours from 09:00 to 18:00. For inquiries, please contact: 041-530-1
+PASS  dates, times and phone kept  
+PASS  expired credential: the worker stops with exit code 77 and takes nothing  
+PASS  after rotation the worker continues (no restart, no other change)  
+PASS  the edit is approved through the API  
+PASS  source changed: a new job for the chosen language (the old draft is not shown as current)  
+PASS  the new draft is made from the approved new text  
+PASS  cancelled original: the job ends, nothing is translated  
+PASS  worker killed during the generation: the job is still leased, nothing stored  
+PASS  lease recovery: the restarted worker finishes it, stored once  
+PASS  revoked credential: exit code 77  
+PASS  no page errors, no missing texts, no hydration errors  
+34/34 passed
