@@ -1,6 +1,6 @@
 # Environment variables
 
-Generated from the code by `scripts/env_inventory.py`; do not edit by hand. 190 variables of the **API service**. Whether a value is set on
+Generated from the code by `scripts/env_inventory.py`; do not edit by hand. 196 variables of the **API service**. Whether a value is set on
 Render cannot be seen from here: check with `python -m app.cli doctor` (prints "set" or "not set", never a value) or in the dashboard.
 
 After changing a variable on Render the service restarts by itself (choose *Save, rebuild and deploy* only for the web variables).
@@ -216,13 +216,19 @@ The worker refuses to start when a Supabase, Gemini or cron secret is set on tha
 | `AGENT_TASK_RETENTION_DAYS` | setting | optional | `30` | — | finished tasks (and their step log) are deleted afterwards |
 | `DATABASE_LIMIT_MB` | setting | optional | `500` | .env.example | size limit of the database plan (free plan: 500 MB); only for the admin storage warnings |
 | `AGENT_SCHEDULES_ENABLED` | setting | optional | `False` | — | master switch for scheduled agents. Even when true, each schedule runs only after an admin enables it. |
-| `DISCOVERY_WEEKLY_ANCHOR` | setting | optional | `mon 03:00` | — | weekly schedules (interval 10080) run at this slot, Korea time, plus their own stagger (params.stagger_minutes): "<mon/tue/wed/thu/fri/sat/sun> HH:MM" |
+| `DISCOVERY_WEEKLY_ANCHOR` | setting | optional | `mon 03:00` | — | weekly schedules (interval 10080) without their own time (params.time_kst) run at this slot, Korea time, plus their stagger (params.stagger_minutes): "<mon/tue/wed/thu/fr |
 | `SARAMIN_ACCESS_KEY` | SECRET | optional | — | .env.example | official-source discovery (Phase 3): polite, bounded checks of admin-configured official pages official recruitment APIs (app/services/discovery/job_apis.py); empty = the<br>**Get it:** https://oapi.saramin.co.kr/join (approval needed) |
 | `DATA_GO_KR_SERVICE_KEY` | SECRET | optional | — | .env.example | <br>**Get it:** https://www.data.go.kr/data/15125273/openapi.do → 활용신청 |
 | `WORK24_AUTH_KEY` | SECRET | optional | — | — | 고용24 Open API (job postings): the key from work24.go.kr -> OPEN-API. Without it the source is shown as blocked.<br>**Get it:** https://www.work24.go.kr → OPEN-API → 채용정보 API 신청 (terms and limits: confirm on that page) |
 | `DISCOVERY_MAX_ITEMS` | setting | optional | `10` | — | items read per source per check (hard cap 30) |
 | `DISCOVERY_MAX_SOURCES` | setting | optional | `10` | — | sources per task |
 | `DISCOVERY_MIN_CHECK_INTERVAL_SECONDS` | setting | optional | `600` | — | a manual re-check sooner than this reuses the last results |
+| `DISCOVERY_SOURCE_MIN_INTERVAL_HOURS` | setting | optional | `20` | — | a scheduled check skips a source that was checked successfully less than this many hours ago (each source may set its own config.min_interval_hours, 1-168): a catch-up ru |
+| `MONITORING_WINDOW_KST` | setting | optional | `05:00-08:00` | — | daily check slots (Korea time) must lie inside the window in which the external scheduler calls the Hub (.github/workflows/agent-monitoring.yml): a free Render instance i |
+| `MONITORING_STOP` | setting | optional | `False` | — | emergency stop of every AUTOMATIC official-source check (admins can also switch it in Admin -> Agents -> Monitoring with migration 0018). Manual "Check now" by an adminis |
+| `MONITORING_TASK_TIMEOUT_SECONDS` | setting | optional | `600` | — | a monitoring task (several official sites, 1 s between requests) may run this long; other agent tasks keep agent_task_timeout_seconds |
+| `DISCOVERY_RETRY_SECONDS` | setting | optional | `20` | — | a transient fetch failure (timeout, connection, HTTP 5xx) of one source is retried once after this many seconds inside the same check, then counted as a failure (later ru |
+| `DISCOVERY_MAX_SUMMARIES_PER_CHECK` | setting | optional | `3` | — | AI summaries of long new / changed items, when a schedule enables them: at most this many per check |
 | `RATE_LIMIT_SEARCH_PER_MINUTE` | setting | optional | `30` | — |  |
 | `RATE_LIMIT_INGEST_PER_MINUTE` | setting | optional | `20` | — |  |
 | `RATE_LIMIT_PUBLIC_PER_MINUTE` | setting | optional | `120` | — |  |

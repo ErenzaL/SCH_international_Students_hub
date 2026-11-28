@@ -1772,7 +1772,8 @@
         "tasks": "Nhiệm vụ",
         "schedules": "Lịch",
         "storage": "Lưu trữ",
-        "sources": "Nguồn"
+        "sources": "Nguồn",
+        "monitoring": "Giám sát"
       },
       "privacy": "Nội dung và kết quả của sinh viên không bao giờ hiển thị ở đây.",
       "schedulesOffTitle": "Kiểm tra tự động đang tắt trên máy chủ",
@@ -1886,7 +1887,68 @@
       },
       "category": "Danh mục",
       "config": "Cài đặt (JSON, tùy chọn)",
-      "configBad": "JSON không hợp lệ."
+      "configBad": "JSON không hợp lệ.",
+      "monitoring": {
+        "intro": "Bảy bàn tự kiểm tra nguồn chính thức của mình, mỗi ngày một lần theo giờ Hàn Quốc. Mọi thứ tìm được đều chờ quản trị viên duyệt; không có gì được đăng tự động.",
+        "refresh": "Làm mới",
+        "on": "Bật",
+        "off": "Tắt",
+        "serverSwitch": "Công tắc máy chủ",
+        "serverHow": "AGENT_SCHEDULES_ENABLED trên dịch vụ API (Render).",
+        "serverOffTitle": "Kiểm tra tự động đang tắt trên máy chủ",
+        "serverOff": "Không có gì chạy theo lịch cho đến khi đặt AGENT_SCHEDULES_ENABLED=true trên dịch vụ API. Kiểm tra thủ công vẫn hoạt động.",
+        "stop": "Dừng khẩn cấp",
+        "stopActive": "Bật: không có kiểm tra tự động",
+        "stopOnTitle": "Dừng khẩn cấp đang bật",
+        "stopOn": "Không có kiểm tra tự động nào chạy. Các lần kiểm tra theo lịch đang chạy đã dừng ở bước tiếp theo. Vẫn có thể kiểm tra thủ công.",
+        "stopNote": "Lý do: {note}",
+        "stopFromEnv": "Được đặt bởi MONITORING_STOP trên máy chủ; hãy thay đổi ở đó.",
+        "stopUnavailable": "Công tắc này cần migration 0018; hãy dùng MONITORING_STOP trên máy chủ.",
+        "stopButton": "Dừng mọi kiểm tra tự động",
+        "resume": "Tiếp tục kiểm tra tự động",
+        "cancel": "Hủy",
+        "stopConfirm": "Dừng mọi kiểm tra tự động ngay bây giờ? Các lần kiểm tra theo lịch đang chạy sẽ dừng ở bước tiếp theo. Vẫn có thể kiểm tra thủ công.",
+        "stopReason": "Lý do (không bắt buộc)",
+        "scheduler": "Bộ lập lịch",
+        "schedulerLast": "lần gọi gần nhất {when}",
+        "schedulerNever": "chưa gọi Hub lần nào",
+        "schedulerMissing": "Chưa đặt CRON_SECRET: bộ lập lịch không thể gọi Hub.",
+        "window": "khung giờ {window} (giờ Hàn Quốc)",
+        "ai": "Tóm tắt AI hôm nay",
+        "aiOff": "Tắt ở mọi bàn",
+        "aiLine": "{count} lần gọi, khoảng {cost}",
+        "aiUnknownCost": "chưa rõ chi phí",
+        "aiStopped": "AI chạy nền đang bị dừng (dừng khẩn cấp).",
+        "aiHow": "Chỉ cho thông báo mới dài, khi lịch bật tính năng này; trong ngân sách AI chạy nền hằng ngày.",
+        "col": {
+          "desk": "Bàn",
+          "automatic": "Tự động",
+          "nextCheck": "Lần kiểm tra tới",
+          "lastSuccess": "Thành công gần nhất",
+          "lastFailure": "Lỗi gần nhất",
+          "sources": "Nguồn",
+          "found": "Tìm thấy (7 ngày)",
+          "waiting": "Chờ duyệt",
+          "now": "Hiện tại",
+          "actions": "Thao tác"
+        },
+        "noSources": "chưa có nguồn",
+        "sourcesLine": "{enabled}/{total} đang bật",
+        "failing": "{count} đang lỗi",
+        "foundLine": "{fresh} mới, {changed} thay đổi",
+        "queued": "Đang chờ",
+        "checking": "Đang kiểm tra {done}/{total} nguồn",
+        "lastCheck": "{status}: {fresh} mới, {changed} thay đổi ({by})",
+        "idle": "Rảnh",
+        "checkNow": "Kiểm tra ngay",
+        "edit": "Sửa",
+        "open": "Mở bàn",
+        "reuseTitle": "Các bàn không kiểm tra trang web",
+        "reuse": "{names} trả lời dựa trên kiến thức đã duyệt và thông báo đã đăng; họ không bao giờ tự kiểm tra trang web.",
+        "escalates": "{name} chuyển yêu cầu cho con người và không bao giờ kiểm tra trang web.",
+        "interval": "Một nguồn đã kiểm tra thành công sẽ không được hỏi lại trong {hours} giờ (mỗi nguồn có thể đặt khoảng riêng), kể cả khi hai bàn cùng theo dõi một trang.",
+        "timesKst": "Mọi thời gian đều theo giờ Hàn Quốc (Asia/Seoul)."
+      }
     },
     "gpu": {
       "title": "Máy GPU",
@@ -2605,7 +2667,10 @@
         "agent_paused": "Bàn này đang bị quản trị viên tạm dừng.",
         "staff_only": "Chỉ Global Supporter và quản trị viên mới dùng được.",
         "api_key_missing": "Thiếu khóa API của nhà cung cấp.",
-        "api_key_invalid": "Khóa API không hợp lệ."
+        "api_key_invalid": "Khóa API không hợp lệ.",
+        "monitoring_stopped": "Giám sát tự động đang bị dừng (dừng khẩn cấp).",
+        "outside_window": "Hãy chọn giờ trong khung giờ của bộ lập lịch.",
+        "migration_missing": "Cần chạy migration cơ sở dữ liệu trước."
       },
       "tools": {
         "rag_search": "Tìm hướng dẫn đã duyệt",
@@ -2824,7 +2889,7 @@
       "sources": {
         "checkNow": "Kiểm tra thủ công",
         "checkNowHint": "Đọc các trang đang theo dõi một lần, lịch sự (tuân thủ robots.txt và giới hạn truy cập). Thông báo mới và thay đổi trở thành mục chờ duyệt.",
-        "latestCheck": "Lần kiểm tra gần nhất",
+        "latestCheck": "Lần kiểm tra thủ công gần nhất của bạn",
         "schedules": "Kiểm tra tự động",
         "serverOff": "Kiểm tra tự động đang tắt trên máy chủ này. Lịch bật ở đây chỉ chạy sau khi công tắc máy chủ được bật.",
         "noSchedules": "Bàn này không có lịch.",
@@ -2843,7 +2908,8 @@
         "failures": "{count} lần thất bại liên tiếp",
         "disable": "Tắt",
         "enable": "Bật",
-        "resetFailures": "Đặt lại lỗi"
+        "resetFailures": "Đặt lại lỗi",
+        "otherSchedules": "Các cập nhật tự động khác"
       },
       "health": {
         "ok": "Ổn",
@@ -2854,14 +2920,18 @@
         "states": {
           "active": "Kiểm tra tự động: bật",
           "disabled": "Kiểm tra tự động: tắt",
-          "off_on_server": "Tắt trên máy chủ"
+          "off_on_server": "Tắt trên máy chủ",
+          "stopped": "Dừng khẩn cấp",
+          "paused": "Bàn tạm dừng"
         },
         "every": "mỗi {hours} giờ",
         "next": "lần tới {when}",
         "explain": {
           "active": "chạy theo lịch",
           "disabled": "chỉ kiểm tra khi nhân viên bắt đầu",
-          "off_on_server": "đã bật ở đây nhưng công tắc máy chủ đang tắt"
+          "off_on_server": "đã bật ở đây nhưng công tắc máy chủ đang tắt",
+          "stopped": "quản trị viên đã dừng mọi kiểm tra tự động",
+          "paused": "bàn này đang tạm dừng; các lần kiểm tra đang chờ"
         },
         "lastRun": "Lần chạy cuối {when}",
         "neverRun": "Chưa từng chạy",
@@ -3107,7 +3177,59 @@
         "openInbox": "Mở hộp thư hỗ trợ",
         "summary": "Yêu cầu tóm tắt"
       },
-      "staffTabs": "Nhân viên"
+      "staffTabs": "Nhân viên",
+      "auto": {
+        "title": "Giám sát tự động",
+        "serverOff": "Kiểm tra tự động đang tắt trên máy chủ này (AGENT_SCHEDULES_ENABLED). Lịch dưới đây chỉ chạy sau khi bật công tắc máy chủ.",
+        "stopBanner": "Dừng khẩn cấp đang bật: không có kiểm tra tự động nào chạy. Vẫn có thể kiểm tra thủ công.",
+        "pausedBanner": "Bàn này đang tạm dừng: các lần kiểm tra chờ đến khi được tiếp tục trong Quản trị → Tác tử.",
+        "noSchedule": "Bàn này không có kiểm tra tự động.",
+        "slot": "{frequency} lúc {time} (giờ Hàn Quốc)",
+        "nextCheck": "Lần kiểm tra tới",
+        "lastSuccess": "Lần kiểm tra thành công gần nhất",
+        "lastResult": "Lần kiểm tra gần nhất",
+        "lastFailure": "Lỗi gần nhất",
+        "newItems": "Mục mới (7 ngày)",
+        "waiting": "Chờ duyệt",
+        "now": "Hiện tại",
+        "kst": "{when} (giờ Hàn Quốc)",
+        "notScheduled": "Chưa lên lịch",
+        "never": "Chưa có",
+        "noFailure": "Không có lỗi",
+        "failureLine": "{source}: {error}",
+        "resultLine": "{status}: {fresh} mới, {changed} thay đổi ({by}, {when})",
+        "status": {
+          "completed": "Hoàn tất",
+          "failed": "Thất bại",
+          "cancelled": "Đã hủy"
+        },
+        "by": {
+          "schedule": "tự động",
+          "manual": "do quản trị viên bắt đầu"
+        },
+        "openReview": "Mở hàng chờ duyệt",
+        "nowChecking": "Đang kiểm tra",
+        "nowIdle": "Rảnh",
+        "late": "Lần kiểm tra tự động gần nhất chạy trễ {minutes} phút so với giờ hẹn; {count, plural, =0 {không bỏ lỡ lần nào} other {# lần bị lỡ đã được bù một lần}}.",
+        "lateShort": "trễ {minutes} phút",
+        "time": "Giờ (Hàn Quốc)",
+        "frequency": "Tần suất",
+        "freq": {
+          "1440": "Hằng ngày",
+          "2880": "2 ngày một lần",
+          "4320": "3 ngày một lần",
+          "10080": "Hằng tuần"
+        },
+        "save": "Lưu lịch",
+        "turnOn": "Bật",
+        "turnOff": "Tắt",
+        "windowHint": "Bộ lập lịch gọi Hub trong khoảng {window} (giờ Hàn Quốc); chỉ có thể đặt giờ kiểm tra trong khung này.",
+        "confirmOn": "Bật kiểm tra tự động ({frequency}, lúc {time} giờ Hàn Quốc)? Thông báo mới và thay đổi sẽ chờ duyệt; không có gì được đăng tự động.",
+        "dashboardLink": "Tất cả bàn giám sát: Quản trị → Tác tử → Giám sát.",
+        "errors": {
+          "outside_window": "Hãy chọn giờ trong khung giờ của bộ lập lịch."
+        }
+      }
     }
   },
   "staging": {

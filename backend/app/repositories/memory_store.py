@@ -160,6 +160,15 @@ class MemoryStore:
             r.setdefault("created_at", now_iso())
         return r
 
+    CHECKS = ("announcement_discovery", "opportunity_discovery", "guidance_discovery", "event_discovery")
+
+    def _one_check_per_desk(self, rows: list[Row], row: Row) -> None:
+        """Mirror of agent_tasks_one_check_per_desk_uidx (migration 0020)."""
+        if row.get("task_type") in self.CHECKS and row.get("status") in ("queued", "running") and any(
+                x.get("agent_id") == row.get("agent_id") and x.get("task_type") in self.CHECKS
+                and x.get("status") in ("queued", "running") for x in rows):
+            raise DuplicateError("duplicate key on agent_tasks (one check per desk)")
+
     def _check_unique(self, table: str, row: Row, ignore_id: Any = None) -> None:
         rows = [x for x in self.t[table] if x.get("id") != ignore_id or ignore_id is None]
 
@@ -204,6 +213,9 @@ class MemoryStore:
             dup(lambda x: x.get("idempotency_key") == row["idempotency_key"]
                 and (x.get("requested_by") or "system") == (row.get("requested_by") or "system")
                 and x["status"] in ("queued", "running", "awaiting_approval"))
+            self._one_check_per_desk(rows, row)
+        elif table == "agent_tasks":
+            self._one_check_per_desk(rows, row)
         elif table == "gpu_workers":
             dup(lambda x: x["name"] == row["name"])
         elif table == "agent_schedules":
@@ -1310,6 +1322,18 @@ def seed_categories(store: MemoryStore) -> None:
         if k in stagger and not row.get("updated_by") and not row.get("enabled"):
             row["interval_minutes"] = 10080
             row["params"] = dict(row.get("params") or {}) | {"stagger_minutes": stagger[k]}
+    # migration 0020: the monitoring desks become daily, at their Korea-time slot (still disabled)
+    from app.services.agents.monitoring import PLAN, PLAN_PARAMS
+
+    for agent_id, task_type, time_kst in PLAN:
+        row = next((r for r in store.t["agent_schedules"] if r["agent_id"] == agent_id and r["task_type"] == task_type), None)
+        if row is None:
+            new = store.insert("agent_schedules", dict(agent_id=agent_id, task_type=task_type, interval_minutes=1440,
+                                                       params={"review": "admin"}))
+            row = next(r for r in store.t["agent_schedules"] if r["id"] == new["id"])
+        if not row.get("updated_by") and not row.get("enabled"):
+            params = {k: v for k, v in (row.get("params") or {}).items() if k != "stagger_minutes"}
+            row.update(interval_minutes=1440, next_run_at=None, params=params | PLAN_PARAMS | {"time_kst": time_kst})
 
 
 _ = timedelta

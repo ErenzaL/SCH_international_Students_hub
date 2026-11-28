@@ -42,7 +42,8 @@ administrator adds it. "works" = read on the live website with the Hub's own fet
 | Recognise failures | red "failing" count in Sources; a notification after 3 failures; after 5 the source is skipped until *Reset failures* |
 | Review what was found | AI Office → the desk → Review → *Send to review* or *Dismiss*; then Admin → Review Queue → Approve. Only then students and the chat see it |
 | Validate again | `cd backend && .venv/bin/python ../scripts/validate_sources.py app/services/discovery/catalog.json --items 2` |
-| Switch on a schedule | 1. `AGENT_SCHEDULES_ENABLED=true` on the API service, 2. Admin → Agents → Schedules → on. Both are off |
+| Switch on automatic checks | 1. `AGENT_SCHEDULES_ENABLED=true` on the API service, 2. repository variable `SCH_MONITORING=on` (GitHub), 3. Admin → Agents → Monitoring → a desk → Turn on. All three are off; see `docs/owner/MONITORING.md` |
+| Stop all automatic checks | Admin → Agents → Monitoring → *Stop all automatic checks* (or `MONITORING_STOP=true` on the API service) |
 
 ## Restrictions
 

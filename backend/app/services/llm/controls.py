@@ -27,16 +27,20 @@ class RuntimeFlags:
     flag reads as unset and ``set`` raises (the environment variable still works)."""
 
     TTL = 15.0
+    MISSING_TTL = 300.0           # without migration 0018, ask again only every 5 minutes (no error log per request)
 
     def __init__(self, store: Any):
         self.store = store
         self._cache: dict[str, tuple[float, Any]] = {}
         self.available: bool | None = None
+        self._missing_since = 0.0
 
     def get(self, key: str) -> Any:
         hit = self._cache.get(key)
         if hit and time.monotonic() - hit[0] < self.TTL:
             return hit[1]
+        if self.available is False and time.monotonic() - self._missing_since < self.MISSING_TTL:
+            return None
         from app.repositories.base import Query
 
         value = None
@@ -48,6 +52,7 @@ class RuntimeFlags:
             code = str((getattr(exc, "details", None) or {}).get("db_code") or "")
             if code in ("PGRST205", "42P01") or "unknown table" in str(exc).lower():
                 self.available = False
+                self._missing_since = time.monotonic()
             elif hit:                       # database briefly unreachable: keep the last known value
                 return hit[1]
         self._cache[key] = (time.monotonic(), value)
