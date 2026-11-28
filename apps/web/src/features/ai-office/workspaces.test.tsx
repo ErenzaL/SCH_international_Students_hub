@@ -320,6 +320,42 @@ describe("character-specific workspaces", () => {
     expect(within(panel).getByTestId("recent-announcements").textContent).toContain("Course registration notice");
   });
 
+  it("admins see Robo's automatic monitoring on the Sources tab and edit its Korea-time schedule", async () => {
+    role = "admin";
+    const prev = backend;
+    const sched = { id: "sch-robo", task_type: "announcement_discovery", state: "off_on_server", enabled: true, interval_minutes: 1440,
+      time_kst: "05:00", last_run_at: "2026-11-27T20:00:00Z", last_success_at: "2026-11-27T20:01:00Z", next_run_at: null,
+      last_error: null, params: {}, late_minutes: 95, missed_slots: 1 };
+    backend = (c) => {
+      if (c.path.endsWith("/monitoring")) return monitoring({ schedules: [sched], window_kst: "05:00-08:00", new_7d: 4,
+        monitoring_stop: { stopped: false, from_env: false, switch_available: true, note: null, changed_at: null }, paused: false,
+        last_check: { status: "completed", completed_at: "2026-11-27T20:01:00Z", scheduled: true, error_code: null, error_message: null,
+          new_count: 2, updated_count: 1 } });
+      if (c.method === "PATCH") return { ...sched, ...(c.body as object) };
+      return prev(c);
+    };
+    const { user, panel } = await open("guide-bot");
+    await user.click(within(within(panel).getByTestId("admin-tabs")).getByTestId("tab-sources"));
+    const auto = await within(panel).findByTestId("auto-monitoring");
+    expect(within(auto).getByTestId("monitoring-state")).toHaveAttribute("data-state", "off_on_server");
+    expect(within(auto).getByTestId("server-switch-off")).toBeInTheDocument();
+    expect(auto.textContent).toContain("Daily at 05:00 (Korea time)");
+    expect(within(auto).getByTestId("fact-next").textContent).toContain("Not scheduled");     // the server switch is off
+    expect(within(auto).getByTestId("fact-last-check").textContent).toContain("Completed: 2 new, 1 changed (automatic");
+    expect(within(auto).getByTestId("fact-waiting").textContent).toContain("3");
+    expect(within(auto).getByTestId("fact-new").textContent).toContain("4");
+    expect(within(auto).getByTestId("late-note").textContent).toContain("95 min");
+    await user.selectOptions(within(auto).getByTestId("schedule-time"), "05:10");
+    await user.click(within(auto).getByTestId("schedule-save"));
+    await waitFor(() => expect(calls.find((c) => c.method === "PATCH")).toMatchObject(
+      { path: "/api/v1/admin/agent-schedules/sch-robo", body: { time_kst: "05:10", interval_minutes: 1440 } }));
+    // only times inside the scheduler window are offered
+    const options = Array.from(within(auto).getByTestId("schedule-time").querySelectorAll("option")).map((o) => o.textContent);
+    expect(options[0]).toBe("05:00");
+    expect(options.at(-1)).toBe("07:50");
+    backend = prev;
+  });
+
   it("Robo shows a running check from the backend state (no timers) and admins get the review count", async () => {
     role = "admin";
     robo = { state: "working", monitoring_check_running: true };

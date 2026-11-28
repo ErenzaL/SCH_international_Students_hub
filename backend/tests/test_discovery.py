@@ -108,9 +108,17 @@ def test_open_only_when_the_source_supports_it():
     assert says_closed["open_status"] == "closed" and says_closed["open_reason"] == "source_says_closed"
     nothing = analyse("장학금 안내", "장학금 제도를 소개합니다.", published_on=f"{Y}-05-01", today=t)
     assert nothing["open_status"] == "unknown" and "missing_deadline" in nothing["flags"]
-    # a date without a year: open is marked uncertain
+    # a date without a year takes the year of the notice's posting date: still the official deadline
     guessed = analyse("[모집] 글로벌 서포터즈 모집 (~12/6)", "많은 지원 바랍니다.", published_on=f"{Y}-06-01", today=t)
     assert guessed["open_status"] == "open" and {"year_assumed", "open_status_uncertain"} <= set(guessed["flags"])
+    # a GUESSED year neither opens nor closes: no posting date, or a date that would fall before the posting date
+    no_date = analyse("[모집] 글로벌 서포터즈 모집 (~5/6)", "많은 지원 바랍니다.", published_on=None, today=t)
+    assert no_date["open_status"] == "unknown" and no_date["open_reason"] == "deadline_year_uncertain"
+    december = analyse("[모집] 겨울 프로그램 모집 (~1/5)", "많은 지원 바랍니다.", published_on=f"{Y}-05-10", today=t)
+    assert december["open_status"] == "unknown" and december["next_deadline"] is None
+    # with the full date in the body, the stated deadline decides
+    stated = analyse("[모집] 글로벌 서포터즈 모집 (~5/6)", f"모집 기간: {Y}. 4. 1. ~ {Y}. 5. 6. 까지", published_on=f"{Y}-04-01", today=t)
+    assert stated["open_status"] == "closed" and stated["open_reason"] == "deadline_passed"
 
 
 def test_regressions_from_the_live_sch_boards():
@@ -604,7 +612,7 @@ def test_scheduled_runs_never_duplicate_and_failures_alert(env):
 
 PUBLIC_MONITORING_KEYS = {"agent_id", "supported", "sources", "schedules", "checking", "last_checked_at",
                           "last_success_at"}
-PUBLIC_SCHEDULE_KEYS = {"task_type", "state", "interval_minutes", "last_run_at", "last_success_at", "next_run_at"}
+PUBLIC_SCHEDULE_KEYS = {"task_type", "state", "interval_minutes", "time_kst", "last_run_at", "last_success_at", "next_run_at"}
 
 
 def test_monitoring_status_is_public_but_sanitised(env):

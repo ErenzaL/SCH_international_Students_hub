@@ -795,7 +795,7 @@ DESK_KINDS = {"career": ["job"], "events": ["event", "program"], "scholarship": 
 class SourceCheckParams(P):
     source_ids: list[Annotated[str, StringConstraints(max_length=64)]] | None = Field(default=None, max_length=10)
     max_items: int | None = Field(default=None, ge=1, le=30)
-    max_sources: int = Field(5, ge=1, le=10)
+    max_sources: int | None = Field(default=None, ge=1, le=10)     # default: every enabled source (DISCOVERY_MAX_SOURCES)
     summarize: bool = False
 
 
@@ -818,8 +818,8 @@ def official_source_check(ctx: ToolContext, p: SourceCheckParams) -> dict[str, A
     disc = ctx.svc.discovery
     sched = (ctx.task or {}).get("schedule_id")
     run = disc.check_sources(ctx.agent.id, source_ids=p.source_ids, max_sources=p.max_sources, max_items=p.max_items,
-                             scheduled=bool(sched), summarize=p.summarize, progress=ctx.progress,
-                             checkpoint=ctx.checkpoint, log_step=ctx.log)
+                             scheduled=bool(sched), summarize=p.summarize, since=(ctx.task or {}).get("created_at"),
+                             progress=ctx.progress, checkpoint=ctx.checkpoint, log_step=ctx.log)
     changed = [i for r in run["sources"] for i in r["item_ids"]]
     items = disc.items_by_id(list(dict.fromkeys(changed)), admin=True)
     items.sort(key=lambda i: {"new": 0, "updated": 1, "unchanged": 2}[i["change"]])
@@ -828,8 +828,10 @@ def official_source_check(ctx: ToolContext, p: SourceCheckParams) -> dict[str, A
         notes.append("some_sources_failed")
     if any(r["status"] == "recently_checked" for r in run["sources"]):
         notes.append("recently_checked")
+    if run["skipped"]:
+        notes.append("some_sources_not_due")
     return result("official_source_check", items, notes=notes, sources=run["sources"], new_count=run["new"],
-                  updated_count=run["updated"])
+                  updated_count=run["updated"], skipped=run["skipped"], ai_calls=run["ai_calls"])
 
 
 def opportunity_search(ctx: ToolContext, p: OpportunityParams) -> dict[str, Any]:

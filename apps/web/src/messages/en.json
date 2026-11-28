@@ -1772,7 +1772,8 @@
         "tasks": "Tasks",
         "schedules": "Schedules",
         "storage": "Storage",
-        "sources": "Sources"
+        "sources": "Sources",
+        "monitoring": "Monitoring"
       },
       "privacy": "Parameters and results of students are never shown here.",
       "schedulesOffTitle": "Automatic checks are switched off on the server",
@@ -1886,7 +1887,68 @@
       },
       "category": "Category",
       "config": "Settings (JSON, optional)",
-      "configBad": "This is not valid JSON."
+      "configBad": "This is not valid JSON.",
+      "monitoring": {
+        "intro": "Seven desks check their official sources on their own, once a day in Korea time. Everything they find waits for an administrator's review; nothing is published automatically.",
+        "refresh": "Refresh",
+        "on": "On",
+        "off": "Off",
+        "serverSwitch": "Server switch",
+        "serverHow": "AGENT_SCHEDULES_ENABLED on the API service (Render).",
+        "serverOffTitle": "Automatic checks are switched off on the server",
+        "serverOff": "Nothing runs on a schedule until AGENT_SCHEDULES_ENABLED=true is set on the API service. Manual checks work.",
+        "stop": "Emergency stop",
+        "stopActive": "On: no automatic check runs",
+        "stopOnTitle": "Emergency stop is on",
+        "stopOn": "No automatic check runs. Running scheduled checks stopped at their next step. Manual checks still work.",
+        "stopNote": "Reason: {note}",
+        "stopFromEnv": "Set by MONITORING_STOP on the server; change it there.",
+        "stopUnavailable": "The switch needs migration 0018; use MONITORING_STOP on the server instead.",
+        "stopButton": "Stop all automatic checks",
+        "resume": "Resume automatic checks",
+        "cancel": "Cancel",
+        "stopConfirm": "Stop every automatic check now? Scheduled checks that are running stop at their next step. Manual checks stay possible.",
+        "stopReason": "Reason (optional)",
+        "scheduler": "Scheduler",
+        "schedulerLast": "last call {when}",
+        "schedulerNever": "has not called the Hub yet",
+        "schedulerMissing": "CRON_SECRET is not set: the scheduler cannot call the Hub.",
+        "window": "window {window} (Korea time)",
+        "ai": "AI summaries today",
+        "aiOff": "Off on every desk",
+        "aiLine": "{count} calls, about {cost}",
+        "aiUnknownCost": "cost unknown",
+        "aiStopped": "Background AI is stopped (emergency stop).",
+        "aiHow": "Only for long new notices, when a schedule turns it on; within the daily background AI budget.",
+        "col": {
+          "desk": "Desk",
+          "automatic": "Automatic",
+          "nextCheck": "Next check",
+          "lastSuccess": "Last success",
+          "lastFailure": "Last failure",
+          "sources": "Sources",
+          "found": "Found (7 days)",
+          "waiting": "Waiting for review",
+          "now": "Now",
+          "actions": "Actions"
+        },
+        "noSources": "no source yet",
+        "sourcesLine": "{enabled} of {total} on",
+        "failing": "{count} failing",
+        "foundLine": "{fresh} new, {changed} changed",
+        "queued": "Queued",
+        "checking": "Checking {done} of {total} sources",
+        "lastCheck": "{status}: {fresh} new, {changed} changed ({by})",
+        "idle": "Idle",
+        "checkNow": "Check now",
+        "edit": "Edit",
+        "open": "Open desk",
+        "reuseTitle": "Desks that do not check websites",
+        "reuse": "{names} answer from approved knowledge and published announcements; they never check websites themselves.",
+        "escalates": "{name} hands requests to people and never checks websites.",
+        "interval": "A source checked successfully is not asked again for {hours} hours (each source can set its own interval), also when two desks watch the same page.",
+        "timesKst": "All times are Korea time (Asia/Seoul)."
+      }
     },
     "gpu": {
       "title": "GPU worker",
@@ -2605,7 +2667,10 @@
         "agent_paused": "This desk is paused by an administrator.",
         "staff_only": "Only Global Supporters and administrators can use this.",
         "api_key_missing": "An API key from the provider is missing.",
-        "api_key_invalid": "The API key was not accepted."
+        "api_key_invalid": "The API key was not accepted.",
+        "monitoring_stopped": "Automatic monitoring is stopped (emergency stop).",
+        "outside_window": "Choose a time inside the scheduler window.",
+        "migration_missing": "This needs a database migration first."
       },
       "tools": {
         "rag_search": "Search approved guides",
@@ -2824,7 +2889,7 @@
       "sources": {
         "checkNow": "Manual check",
         "checkNowHint": "Reads the watched websites once, politely (robots.txt and rate limits apply). New and changed notices become review candidates.",
-        "latestCheck": "Latest check",
+        "latestCheck": "Your latest manual check",
         "schedules": "Automatic checks",
         "serverOff": "Automatic checks are switched off on this server. A schedule turned on here runs only after the server switch is turned on.",
         "noSchedules": "No schedule exists for this desk.",
@@ -2843,7 +2908,8 @@
         "failures": "{count, plural, one {# failed check} other {# failed checks}} in a row",
         "disable": "Disable",
         "enable": "Enable",
-        "resetFailures": "Reset failures"
+        "resetFailures": "Reset failures",
+        "otherSchedules": "Other automatic updates"
       },
       "health": {
         "ok": "OK",
@@ -2854,14 +2920,18 @@
         "states": {
           "active": "Automatic checks on",
           "disabled": "Automatic checks off",
-          "off_on_server": "Off on the server"
+          "off_on_server": "Off on the server",
+          "stopped": "Emergency stop",
+          "paused": "Desk paused"
         },
         "every": "every {hours} h",
         "next": "next {when}",
         "explain": {
           "active": "runs on schedule",
           "disabled": "checks run only when staff start them",
-          "off_on_server": "turned on here, but the server switch is off"
+          "off_on_server": "turned on here, but the server switch is off",
+          "stopped": "all automatic checks are stopped by an administrator",
+          "paused": "this desk is paused; its checks wait"
         },
         "lastRun": "Last run {when}",
         "neverRun": "Never run",
@@ -3107,7 +3177,59 @@
         "openInbox": "Open the support inbox",
         "summary": "Request a summary"
       },
-      "staffTabs": "Staff"
+      "staffTabs": "Staff",
+      "auto": {
+        "title": "Automatic monitoring",
+        "serverOff": "Automatic checks are switched off on this server (AGENT_SCHEDULES_ENABLED). The schedule below runs only after the server switch is turned on.",
+        "stopBanner": "Emergency stop is on: no automatic check runs. Manual checks still work.",
+        "pausedBanner": "This desk is paused: its checks wait until it is resumed in Admin → Agents.",
+        "noSchedule": "This desk has no automatic check.",
+        "slot": "{frequency} at {time} (Korea time)",
+        "nextCheck": "Next check",
+        "lastSuccess": "Last successful check",
+        "lastResult": "Last check",
+        "lastFailure": "Last failure",
+        "newItems": "New items (7 days)",
+        "waiting": "Waiting for review",
+        "now": "Now",
+        "kst": "{when} (Korea time)",
+        "notScheduled": "Not scheduled",
+        "never": "Never",
+        "noFailure": "No failure",
+        "failureLine": "{source}: {error}",
+        "resultLine": "{status}: {fresh} new, {changed} changed ({by}, {when})",
+        "status": {
+          "completed": "Completed",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        },
+        "by": {
+          "schedule": "automatic",
+          "manual": "started by an administrator"
+        },
+        "openReview": "Open the review queue",
+        "nowChecking": "A check is running",
+        "nowIdle": "Idle",
+        "late": "The last automatic check ran {minutes} min after its time; {count, plural, =0 {no check was skipped} one {# missed check was caught up once} other {# missed checks were caught up once}}.",
+        "lateShort": "ran {minutes} min late",
+        "time": "Time (Korea)",
+        "frequency": "Frequency",
+        "freq": {
+          "1440": "Daily",
+          "2880": "Every 2 days",
+          "4320": "Every 3 days",
+          "10080": "Weekly"
+        },
+        "save": "Save schedule",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "windowHint": "The scheduler calls the Hub between {window} (Korea time); a check can only be set inside that window.",
+        "confirmOn": "Turn on automatic checks ({frequency}, {time} Korea time)? New and changed notices wait for review; nothing is published automatically.",
+        "dashboardLink": "All monitoring desks: Admin → Agents → Monitoring.",
+        "errors": {
+          "outside_window": "Choose a time inside the scheduler window."
+        }
+      }
     }
   },
   "staging": {

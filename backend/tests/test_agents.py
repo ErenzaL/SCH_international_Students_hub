@@ -489,7 +489,7 @@ def test_schedules_are_disabled_by_default_and_need_both_switches(env):
     due = datetime.now(UTC) - timedelta(minutes=5)
     env.store.update("agent_schedules", dict(next_run_at=due.isoformat()), {"id": events["id"]})
     out = cron(env).json()["agent_schedules"]
-    assert out == dict(enabled=True, queued=1, postponed=0)
+    assert out == dict(enabled=True, stopped=False, queued=1, postponed=0)
     row = env.store.select("agent_schedules", Query(eq={"id": events["id"]}))[0][0]
     assert datetime.fromisoformat(row["next_run_at"]) == due + timedelta(days=7)   # fixed weekly cadence
     sys_tasks = [t for t in env.store.select("agent_tasks")[0] if t["schedule_id"] == events["id"]]

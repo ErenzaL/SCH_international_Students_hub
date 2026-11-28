@@ -103,6 +103,22 @@ class Doctor:
                                ("TRANSLATION_FALLBACK_TO_GEMINI", s.translation_fallback_to_gemini,
                                 "announcement translations may use the server's paid Gemini")):
             self.add(a, flag, WARN if on else PASS, "on: " + text if on else "off")
+        # automatic official-source monitoring (docs/owner/MONITORING.md)
+        from app.services.agents.monitoring import window as mon_window
+
+        if s.monitoring_stop:
+            self.add(a, "automatic monitoring", WARN, "emergency stop ON (MONITORING_STOP=true): no automatic check runs",
+                     "unset MONITORING_STOP to let the enabled desks check their sources again")
+        elif s.agent_schedules_enabled and not s.cron_secret:
+            self.add(a, "automatic monitoring", FAIL, "AGENT_SCHEDULES_ENABLED=true but CRON_SECRET is not set",
+                     "the external scheduler cannot call /api/v1/internal/monitoring/tick without CRON_SECRET")
+        elif s.agent_schedules_enabled:
+            lo, hi = mon_window(s.monitoring_window_kst)
+            self.add(a, "automatic monitoring", PASS, f"server switch on; desks an administrator enabled run daily between "
+                     f"{lo // 60:02d}:{lo % 60:02d} and {hi // 60:02d}:{hi % 60:02d} Korea time",
+                     "the GitHub variable SCH_MONITORING=on starts the scheduler (.github/workflows/agent-monitoring.yml)")
+        else:
+            self.add(a, "automatic monitoring", PASS, "off (AGENT_SCHEDULES_ENABLED=false): checks run only when an admin starts them")
         # where announcement translations run (TranslateGemma on the GPU worker; Gemini only with the fallback)
         if s.gpu_worker_enabled and "translate_announcement" in s.gpu_worker_job_types:
             self.add(a, "announcement translation", PASS, f"GPU worker ({s.announcement_translation_model})"

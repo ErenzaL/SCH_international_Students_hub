@@ -110,6 +110,8 @@ Four schedules are seeded, **all disabled**: announcement digest (12 h), scholar
 
 The existing scheduler hook (`/internal/sync/run-due` or `python -m app.cli run-due`) then queues due schedules as system tasks. Official pages for a schedule can only be set by an admin, must be on the domain allowlist, and are limited to 5.
 
+The seven monitoring desks (official-source checks) have their own daily plan, hook and dashboard: see `docs/owner/MONITORING.md`.
+
 ## API
 
 | Method and path | Who | What |

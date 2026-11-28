@@ -1772,7 +1772,8 @@
         "tasks": "작업",
         "schedules": "일정",
         "storage": "저장 공간",
-        "sources": "출처"
+        "sources": "출처",
+        "monitoring": "모니터링"
       },
       "privacy": "학생의 입력과 결과는 여기에 표시되지 않습니다.",
       "schedulesOffTitle": "서버에서 자동 확인이 꺼져 있습니다",
@@ -1886,7 +1887,68 @@
       },
       "category": "분류",
       "config": "설정(JSON, 선택)",
-      "configBad": "올바른 JSON이 아닙니다."
+      "configBad": "올바른 JSON이 아닙니다.",
+      "monitoring": {
+        "intro": "7개 창구가 한국 시간으로 하루 한 번 공식 출처를 스스로 확인해요. 찾은 내용은 모두 관리자 검토를 기다리며, 자동으로 게시되지 않아요.",
+        "refresh": "새로고침",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "serverSwitch": "서버 스위치",
+        "serverHow": "API 서비스(Render)의 AGENT_SCHEDULES_ENABLED.",
+        "serverOffTitle": "서버에서 자동 확인이 꺼져 있어요",
+        "serverOff": "API 서비스에 AGENT_SCHEDULES_ENABLED=true를 설정하기 전에는 일정에 따라 실행되는 것이 없어요. 수동 확인은 돼요.",
+        "stop": "긴급 정지",
+        "stopActive": "켜짐: 자동 확인이 실행되지 않아요",
+        "stopOnTitle": "긴급 정지가 켜져 있어요",
+        "stopOn": "자동 확인이 실행되지 않아요. 실행 중이던 예약 확인은 다음 단계에서 멈췄어요. 수동 확인은 계속 할 수 있어요.",
+        "stopNote": "사유: {note}",
+        "stopFromEnv": "서버의 MONITORING_STOP으로 설정되어 있어요. 서버에서 바꾸세요.",
+        "stopUnavailable": "이 스위치는 마이그레이션 0018이 필요해요. 대신 서버의 MONITORING_STOP을 사용하세요.",
+        "stopButton": "모든 자동 확인 정지",
+        "resume": "자동 확인 재개",
+        "cancel": "취소",
+        "stopConfirm": "지금 모든 자동 확인을 정지할까요? 실행 중인 예약 확인은 다음 단계에서 멈춰요. 수동 확인은 계속 가능해요.",
+        "stopReason": "사유 (선택)",
+        "scheduler": "스케줄러",
+        "schedulerLast": "마지막 호출 {when}",
+        "schedulerNever": "아직 허브를 호출하지 않았어요",
+        "schedulerMissing": "CRON_SECRET이 설정되지 않아 스케줄러가 허브를 호출할 수 없어요.",
+        "window": "시간대 {window} (한국 시간)",
+        "ai": "오늘의 AI 요약",
+        "aiOff": "모든 창구에서 꺼짐",
+        "aiLine": "호출 {count}회, 약 {cost}",
+        "aiUnknownCost": "비용 알 수 없음",
+        "aiStopped": "백그라운드 AI가 정지되어 있어요 (긴급 정지).",
+        "aiHow": "일정에서 켠 경우에만, 긴 새 공지에 대해서만 사용하며 백그라운드 AI 일일 예산 안에서 실행돼요.",
+        "col": {
+          "desk": "창구",
+          "automatic": "자동",
+          "nextCheck": "다음 확인",
+          "lastSuccess": "마지막 성공",
+          "lastFailure": "마지막 실패",
+          "sources": "출처",
+          "found": "발견 (7일)",
+          "waiting": "검토 대기",
+          "now": "현재",
+          "actions": "작업"
+        },
+        "noSources": "아직 출처 없음",
+        "sourcesLine": "{total}개 중 {enabled}개 켜짐",
+        "failing": "{count}개 실패 중",
+        "foundLine": "새 항목 {fresh}개, 변경 {changed}개",
+        "queued": "대기열에 있음",
+        "checking": "출처 {total}개 중 {done}개 확인 중",
+        "lastCheck": "{status}: 새 항목 {fresh}개, 변경 {changed}개 ({by})",
+        "idle": "대기 중",
+        "checkNow": "지금 확인",
+        "edit": "편집",
+        "open": "창구 열기",
+        "reuseTitle": "웹사이트를 확인하지 않는 창구",
+        "reuse": "{names}은(는) 승인된 지식과 게시된 공지로 답하며, 웹사이트를 직접 확인하지 않아요.",
+        "escalates": "{name}은(는) 요청을 사람에게 전달하며 웹사이트를 확인하지 않아요.",
+        "interval": "성공적으로 확인한 출처는 {hours}시간 동안 다시 요청하지 않아요 (출처마다 따로 정할 수 있어요). 두 창구가 같은 페이지를 보는 경우에도 마찬가지예요.",
+        "timesKst": "모든 시간은 한국 시간(Asia/Seoul)이에요."
+      }
     },
     "gpu": {
       "title": "GPU 작업기",
@@ -2605,7 +2667,10 @@
         "agent_paused": "관리자가 이 데스크를 일시 중지했습니다.",
         "staff_only": "글로벌 서포터와 관리자만 사용할 수 있습니다.",
         "api_key_missing": "제공 기관의 API 키가 없습니다.",
-        "api_key_invalid": "API 키가 유효하지 않습니다."
+        "api_key_invalid": "API 키가 유효하지 않습니다.",
+        "monitoring_stopped": "자동 모니터링이 정지되어 있어요 (긴급 정지).",
+        "outside_window": "스케줄러 시간대 안의 시간을 선택하세요.",
+        "migration_missing": "먼저 데이터베이스 마이그레이션이 필요해요."
       },
       "tools": {
         "rag_search": "승인된 안내 검색",
@@ -2824,7 +2889,7 @@
       "sources": {
         "checkNow": "수동 확인",
         "checkNowHint": "확인 대상 웹사이트를 한 번 정중하게 읽어요 (robots.txt와 요청 제한 준수). 새 공지와 바뀐 공지는 검토 후보가 돼요.",
-        "latestCheck": "최근 확인",
+        "latestCheck": "내가 마지막으로 시작한 확인",
         "schedules": "자동 확인",
         "serverOff": "이 서버에서는 자동 확인이 꺼져 있어요. 여기서 켠 일정은 서버 스위치를 켠 뒤에만 실행돼요.",
         "noSchedules": "이 데스크에는 일정이 없어요.",
@@ -2843,7 +2908,8 @@
         "failures": "연속 실패 {count}회",
         "disable": "끄기",
         "enable": "켜기",
-        "resetFailures": "실패 기록 초기화"
+        "resetFailures": "실패 기록 초기화",
+        "otherSchedules": "기타 자동 업데이트"
       },
       "health": {
         "ok": "정상",
@@ -2854,14 +2920,18 @@
         "states": {
           "active": "자동 확인 켜짐",
           "disabled": "자동 확인 꺼짐",
-          "off_on_server": "서버에서 꺼짐"
+          "off_on_server": "서버에서 꺼짐",
+          "stopped": "긴급 정지",
+          "paused": "창구 일시 중지"
         },
         "every": "{hours}시간마다",
         "next": "다음 {when}",
         "explain": {
           "active": "일정대로 실행돼요",
           "disabled": "직원이 시작할 때만 확인해요",
-          "off_on_server": "여기서는 켜져 있지만 서버 스위치가 꺼져 있어요"
+          "off_on_server": "여기서는 켜져 있지만 서버 스위치가 꺼져 있어요",
+          "stopped": "관리자가 모든 자동 확인을 정지했어요",
+          "paused": "이 창구는 일시 중지되어 확인이 대기 중이에요"
         },
         "lastRun": "마지막 실행 {when}",
         "neverRun": "실행한 적 없음",
@@ -3107,7 +3177,59 @@
         "openInbox": "상담함 열기",
         "summary": "요약 요청"
       },
-      "staffTabs": "담당자"
+      "staffTabs": "담당자",
+      "auto": {
+        "title": "자동 모니터링",
+        "serverOff": "이 서버에서 자동 확인이 꺼져 있어요 (AGENT_SCHEDULES_ENABLED). 아래 일정은 서버 스위치를 켠 뒤에만 실행돼요.",
+        "stopBanner": "긴급 정지가 켜져 있어요: 자동 확인이 실행되지 않아요. 수동 확인은 계속 할 수 있어요.",
+        "pausedBanner": "이 창구는 일시 중지되어 있어요: 관리자 → 에이전트에서 재개할 때까지 확인이 대기해요.",
+        "noSchedule": "이 창구에는 자동 확인이 없어요.",
+        "slot": "{frequency} {time} (한국 시간)",
+        "nextCheck": "다음 확인",
+        "lastSuccess": "마지막 성공한 확인",
+        "lastResult": "마지막 확인",
+        "lastFailure": "마지막 실패",
+        "newItems": "새 항목 (7일)",
+        "waiting": "검토 대기",
+        "now": "현재",
+        "kst": "{when} (한국 시간)",
+        "notScheduled": "예정 없음",
+        "never": "없음",
+        "noFailure": "실패 없음",
+        "failureLine": "{source}: {error}",
+        "resultLine": "{status}: 새 항목 {fresh}개, 변경 {changed}개 ({by}, {when})",
+        "status": {
+          "completed": "완료",
+          "failed": "실패",
+          "cancelled": "취소됨"
+        },
+        "by": {
+          "schedule": "자동",
+          "manual": "관리자가 시작"
+        },
+        "openReview": "검토 대기열 열기",
+        "nowChecking": "확인 중이에요",
+        "nowIdle": "대기 중",
+        "late": "마지막 자동 확인은 예정 시간보다 {minutes}분 늦게 실행됐어요. {count, plural, =0 {건너뛴 확인은 없어요} other {놓친 확인 #회는 한 번만 보충했어요}}.",
+        "lateShort": "{minutes}분 늦게 실행",
+        "time": "시간 (한국)",
+        "frequency": "주기",
+        "freq": {
+          "1440": "매일",
+          "2880": "2일마다",
+          "4320": "3일마다",
+          "10080": "매주"
+        },
+        "save": "일정 저장",
+        "turnOn": "켜기",
+        "turnOff": "끄기",
+        "windowHint": "스케줄러는 {window} (한국 시간)에 허브를 호출해요. 확인 시간은 이 시간대 안에서만 정할 수 있어요.",
+        "confirmOn": "자동 확인을 켤까요 ({frequency}, 한국 시간 {time})? 새로운 공지와 변경된 공지는 검토를 기다리며, 자동으로 게시되지 않아요.",
+        "dashboardLink": "모든 모니터링 창구: 관리자 → 에이전트 → 모니터링.",
+        "errors": {
+          "outside_window": "스케줄러 시간대 안의 시간을 선택하세요."
+        }
+      }
     }
   },
   "staging": {

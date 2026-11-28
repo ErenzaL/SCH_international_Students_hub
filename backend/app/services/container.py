@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from app.core.config import Settings
 from app.core.rate_limit import DailyBudget
 from app.repositories.base import FileStorage, Store
+from app.services.agents.monitoring import MonitoringOverview
 from app.services.agents.operations import AgentOperations
 from app.services.agents.tasks import AgentTaskService
 from app.services.announcements import AnnouncementService
@@ -71,6 +72,7 @@ class Services:
     #: per-day attempt budget of background AI work (the chatbot's quota reserve)
     background_budget: DailyBudget | None = None
     runtime_flags: RuntimeFlags | None = None
+    monitoring: MonitoringOverview = None  # type: ignore[assignment]  # automatic official-source monitoring
 
 
 def build_services(settings: Settings, store: Store, storage: FileStorage | None, embedder: EmbeddingProvider,
@@ -135,5 +137,6 @@ def build_services(settings: Settings, store: Store, storage: FileStorage | None
     services.gpu = jobs.gpu = GpuWorkerService(services)
     ann_auto.services = services
     services.operations = AgentOperations(services)
+    services.monitoring = MonitoringOverview(services)
     services.agents.worker_id = jobs.worker_id
     return services

@@ -711,6 +711,145 @@ J.autonomy = async () => {   // dev_stack --schedules: nobody clicks "check"; th
   await ctx.close();
 };
 
+J.monitor = async () => {   // automatic monitoring: dev_stack --synthetic-web --schedules; the REAL GitHub workflow script drives the hook
+  if (!info.schedules) { console.log("SKIP  dev_stack runs without --schedules"); return; }
+  const PSQL = process.env.PSQL;
+  if (!PSQL || !/sock -p \d+ -U postgres$/.test(PSQL)) { check("scratch database for time simulation", false, "PSQL not set"); return; }
+  const sql = (q) => new Promise((res) => { let o = ""; const p = spawn("bash", ["-c", `${PSQL} -d hub -At -v ON_ERROR_STOP=1 -c "$Q"`], { env: { ...process.env, Q: q } });
+    p.stdout.on("data", (d) => (o += d)); p.stderr.on("data", (d) => (o += d)); p.on("close", () => res(o.trim())); });
+  const tick = async (secret = info.cron) => { const r = await fetch(API + "/internal/monitoring/tick", { method: "POST", headers: { "x-cron-secret": secret } }); return { status: r.status, data: await r.json() }; };
+  const PLAN = { announcement: "05:00", scholarship: "05:10", career: "05:20", events: "05:30", immigration: "05:40", academic: "05:50", topik: "06:00" };
+  const kstHM = (iso) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" });
+  const publicBefore = (await api(null, "GET", "/knowledge/documents?page_size=100")).data.items.map((d) => d.id);
+  check("the hook needs its secret", (await tick("wrong")).status === 403);
+  // the prepared official sources of the seven desks (synthetic copies of the real pages; nothing leaves this computer)
+  const cat = (await api("admin", "GET", "/admin/discovery/catalog")).data.items.filter((x) => !x.needs && !x.added);
+  for (const c of cat) await api("admin", "POST", "/admin/discovery/sources", { agent_id: c.agent_id, name: c.name, kind: c.kind, url: c.url, category: c.category,
+    language: c.language, config: { ...c.config, ...(c.kind === "page" ? {} : { max_items: 3 }) } });
+  const srcs = (await api("admin", "GET", "/admin/discovery/sources")).data.items;
+  check("official sources configured for all seven desks", new Set(srcs.map((x) => x.agent_id)).size === 7, String(srcs.length));
+  const { page, ctx } = await context("admin");
+  await page.goto(`${WEB}/admin/agents`);
+  await page.getByRole("tab", { name: "Monitoring" }).click();
+  const dash = page.getByTestId("monitoring-dashboard");
+  await dash.waitFor({ timeout: 20000 });
+  await dash.locator("[data-testid=monitoring-state]").first().waitFor({ timeout: 15000 });
+  check("the dashboard lists the seven monitoring desks, all off", (await dash.locator("[data-testid=monitoring-state]").count()) === 7
+    && (await dash.locator("[data-testid=monitoring-state][data-state=disabled]").count()) === 7);
+  await shot(page, "monitoring-1-off");
+  // an administrator turns each desk on (with the confirmation); each keeps its own Korea-time slot
+  for (const id of Object.keys(PLAN)) {
+    const row = page.getByTestId(`monitoring-${id}`);
+    await row.getByTestId(`edit-${id}`).click();
+    const ed = page.getByTestId("schedule-editor");
+    await ed.getByTestId("schedule-toggle").click();
+    await ed.getByTestId("schedule-confirm-yes").click();
+    await row.locator("[data-testid=monitoring-state][data-state=active]").waitFor({ timeout: 15000 });
+  }
+  const sched = (await api("admin", "GET", "/admin/monitoring")).data.desks.map((d) => d.schedule);
+  check("each desk is planned at its own Korea-time slot, 10 minutes apart", sched.every((s, i) => s.enabled && kstHM(s.next_run_at) === Object.values(PLAN)[i]),
+    JSON.stringify(sched.map((s) => [s.time_kst, s.next_run_at && kstHM(s.next_run_at)])));
+  check("nothing runs before its slot", (await tick()).data.queued === 0);
+  await shot(page, "monitoring-2-on");
+  // GitHub started the morning job late (06:10): every slot has passed. Simulated in the scratch database only.
+  const ids = Object.keys(PLAN);
+  for (const [i, id] of ids.entries()) await sql(`update agent_schedules set next_run_at = now() - interval '${130 - i * 20} minutes' where agent_id = '${id}' and task_type like '%_discovery'`);
+  // the REAL workflow script (.github/workflows/agent-monitoring.yml), pointed at this local API, 5 s instead of 2 min
+  const script = path.join(OUT, "agent-monitoring-run.sh");
+  await new Promise((res) => { const p = spawn(WPY, ["-c", "import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))['jobs']['monitor']['steps'][0]['run'])", path.join(BACKEND, "../.github/workflows/agent-monitoring.yml")]);
+    let o = ""; p.stdout.on("data", (d) => (o += d)); p.on("close", () => { fs.writeFileSync(script, o); res(); }); });
+  // GitHub's runners have jq; this computer does not: a stand-in for the four expressions the workflow uses
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "jq-"));
+  fs.writeFileSync(path.join(bin, "jq"), `#!/usr/bin/env bash\nexec "${WPY}" -c 'import json,sys\nexpr=sys.argv[-1]\nkey,_,dflt=expr.partition(" // ")\nv=json.load(sys.stdin).get(key.lstrip("."))\nprint(json.loads(dflt) if v is None and dflt else ("true" if v is True else "false" if v is False else "null" if v is None else v))' "$@"\n`, { mode: 0o700 });
+  let wlog = "";
+  const workflow = new Promise((res) => { const p = spawn("bash", [script], { env: { PATH: `${bin}:${process.env.PATH}`, API_URL: info.api, CRON_SECRET: info.cron, POLL_SECONDS: "5", RUN_MINUTES: "12" } });
+    p.stdout.on("data", (d) => (wlog += d)); p.stderr.on("data", (d) => (wlog += d)); p.on("close", (c) => res(c)); });
+  const extra = await Promise.all([tick(), tick()]);         // two more scheduler calls at the same moment
+  // a check in progress, as the administrator sees it
+  await page.reload(); await page.getByRole("tab", { name: "Monitoring" }).click();
+  const running = await until(async () => { const t = await page.locator("[data-testid^=now-]").allInnerTexts(); return t.some((x) => x.startsWith("Checking")) ? t : null; }, 60);
+  check("the dashboard shows the running check", running, "");
+  await shot(page, "monitoring-3-running");
+  const code = await workflow;
+  fs.writeFileSync(path.join(OUT, "agent-monitoring-workflow.log"), wlog.replace(new RegExp(info.cron, "g"), "***"));
+  check("the workflow script ends by itself when the last desk is done", code === 0 && /Done for today/.test(wlog), wlog.slice(-300));
+  check("the workflow log shows counts only", !/sgee|studyinkorea|http_|title/i.test(wlog));
+  const tasks = (await api("admin", "GET", "/admin/agent-operations/tasks?page_size=50")).data.items.filter((t) => t.requested === "schedule");
+  check("seven scheduled checks, one per desk, despite three simultaneous calls", tasks.length === 7 && new Set(tasks.map((t) => t.agent_id)).size === 7 && extra.every((x) => x.status === 202),
+    JSON.stringify(tasks.map((t) => [t.agent_id, t.status])));
+  check("all of them completed", tasks.every((t) => t.status === "completed"), JSON.stringify(tasks.map((t) => [t.agent_id, t.status, t.error_code])));
+  const started = [...tasks].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((t) => t.agent_id);
+  check("they were queued in their Korea-time order", JSON.stringify(started) === JSON.stringify(ids), JSON.stringify(started));
+  const ov = (await api("admin", "GET", "/admin/monitoring")).data;
+  check("each desk's next check is tomorrow at its own slot", ov.desks.every((d) => kstHM(d.schedule.next_run_at) === PLAN[d.agent_id] && new Date(d.schedule.next_run_at) > new Date()),
+    JSON.stringify(ov.desks.map((d) => [d.agent_id, kstHM(d.schedule.next_run_at)])));
+  check("late runs are recorded (the slots were 10-130 minutes ago)", ov.desks.every((d) => d.schedule.late_minutes >= 30 || d.agent_id === "topik"),
+    JSON.stringify(ov.desks.map((d) => [d.agent_id, d.schedule.late_minutes])));
+  const waiting = ov.desks.reduce((n, d) => n + d.items.awaiting_review, 0);
+  check("new official notices wait for review", waiting >= 8, String(waiting));
+  check("unavailable sources are reported, not hidden", ov.desks.some((d) => d.sources.failing > 0));
+  for (const d of ov.desks) console.log(`      ${d.name}: ${d.last_check?.new_count ?? 0} new, ${d.items.awaiting_review} waiting, ${d.sources.failing} failing`);
+  const notes = JSON.stringify((await api("admin", "GET", "/admin/notifications")).data);
+  check("administrators were notified", notes.includes("official notices to review"));
+  const after = (await api(null, "GET", "/knowledge/documents?page_size=100")).data.items.map((d) => d.id);
+  check("nothing became public on its own", after.every((id) => publicBefore.includes(id)));
+  const stu = await api("student", "POST", "/agents/scholarship/tools", { tool: "opportunity_search", params: {} });
+  check("students see no unreviewed discovery", stu.status === 200 && stu.data.result.items.every((i) => i.reliability === "verified"));
+  check("students cannot reach the monitoring controls", (await api("student", "GET", "/admin/monitoring")).status === 403
+    && (await api("student", "PUT", "/admin/monitoring/stop", { stopped: true })).status === 403);
+  await page.reload(); await page.getByRole("tab", { name: "Monitoring" }).click(); await dash.waitFor();
+  await page.getByTestId("waiting-announcement").waitFor();
+  await shot(page, "monitoring-4-after-run");
+  // Robo's own Sources tab
+  await desk(page, "guide-bot");
+  await page.getByTestId("admin-tabs").getByTestId("tab-sources").click();
+  const auto = page.getByTestId("auto-monitoring");
+  await auto.waitFor({ timeout: 15000 });
+  check("Robo's Sources tab shows its automatic monitoring", /Daily at 05:00/.test(await auto.innerText()) && (await auto.getByTestId("fact-waiting").innerText()).match(/\d/));
+  await shot(page, "monitoring-5-robo-sources");
+  // emergency stop
+  await page.goto(`${WEB}/admin/agents`); await page.getByRole("tab", { name: "Monitoring" }).click();
+  await page.getByTestId("stop-monitoring").click();
+  await page.getByPlaceholder("Reason (optional)").fill("site maintenance announced");
+  await page.getByTestId("stop-confirm-yes").click();
+  await page.getByTestId("stop-alert").waitFor({ timeout: 10000 });
+  await shot(page, "monitoring-6-stopped");
+  await sql("update agent_schedules set next_run_at = now() - interval '1 minute' where agent_id = 'announcement' and task_type = 'announcement_discovery'");
+  const stopped = await tick();
+  check("with the emergency stop on, the hook queues nothing", stopped.data.stopped === true && stopped.data.queued === 0, JSON.stringify(stopped.data));
+  await page.getByTestId("resume-monitoring").click();
+  await page.getByTestId("stop-monitoring").waitFor({ timeout: 10000 });
+  // the next day: the same pages -> nothing new, no request to a source checked less than 20 h ago
+  const day2 = await tick();
+  check("after resuming, Robo's due check runs", day2.data.queued === 1, JSON.stringify(day2.data));
+  const robo2 = await until(async () => { const t = (await api("admin", "GET", "/admin/agent-operations/tasks?page_size=50")).data.items.find((x) => x.agent_id === "announcement" && x.requested === "schedule" && x.status === "completed" && !tasks.some((y) => y.id === x.id)); return t; }, 60);
+  check("a source checked an hour ago is not fetched again", robo2 && robo2.result_count === 0, JSON.stringify(robo2));
+  // Render restarts in the middle of a check: kill the API process, start it again on the same database
+  await sql("update discovery_sources set last_success_at = null, last_checked_at = null where agent_id = 'announcement'");
+  await sql("update agent_schedules set next_run_at = now() - interval '1 minute' where agent_id = 'announcement' and task_type = 'announcement_discovery'");
+  check("a further check is queued", (await tick()).data.queued === 1);
+  const mid = await until(async () => { const d = (await api("admin", "GET", "/admin/monitoring")).data.desks[0]; return d.running?.status === "running" && (d.running.progress.sources_done ?? 0) >= 1 ? d.running : null; }, 60);
+  check("the check is running (1 of 3 sources done)", mid, "");
+  const pidOut = await new Promise((res) => { let o = ""; const p = spawn("bash", ["-c", "ss -ltnp | grep '127.0.0.1:8051 ' | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1"]); p.stdout.on("data", (d) => (o += d)); p.on("close", () => res(o.trim())); });
+  process.kill(Number(pidOut), "SIGKILL");
+  await until(async () => { try { await fetch(info.api + "/health"); return null; } catch { return true; } }, 20);
+  const restarted = spawn(WPY, ["../scripts/dev_stack.py", "--info", infoFile, "--reuse", "--synthetic-web", "--schedules", "--llm", "none", "--embedding", "hash"],
+    { cwd: BACKEND, env: process.env, detached: true, stdio: "ignore" });
+  restarted.unref();
+  const up = await until(async () => { try { return (await fetch(info.api + "/health")).ok; } catch { return null; } }, 120);
+  check("the API comes back on the same database", up);
+  const stuck = await sql(`select id from agent_tasks where id = '${mid?.task_id}' and status = 'running'`);
+  check("the interrupted check is still marked running (no heartbeat since)", stuck === mid?.task_id, stuck);
+  await sql(`update agent_tasks set heartbeat_at = now() - interval '10 minutes' where id = '${mid?.task_id}'`);   // the outage lasted a while
+  const recovered = await until(async () => { const r = await sql(`select status || ':' || attempts from agent_tasks where id = '${mid?.task_id}'`); return r.startsWith("completed") ? r : null; }, 120);
+  check("the new process re-queues it and finishes it (attempt 2)", recovered === "completed:2", String(recovered));
+  check("no notice was stored twice", (await sql("select count(*) - count(distinct item_key) from discovered_items")) === "0");
+  await lang(page, "ko");
+  await page.goto(`${WEB}/admin/agents`); await page.getByRole("tab", { name: "모니터링" }).click(); await dash.waitFor();
+  await shot(page, "monitoring-7-ko");
+  await ctx.close();
+};
+
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, fn] of Object.entries(J)) {
   if (only && !only.includes(name)) continue;

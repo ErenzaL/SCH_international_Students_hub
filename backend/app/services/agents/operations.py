@@ -6,7 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from app.core.errors import InvalidState, NotFound
+from app.core.errors import Conflict, InvalidState, NotFound
 from app.repositories.base import Query, get_one
 from app.services.agents.registry import AGENTS
 from app.services.agents.tasks import ADMIN_TASKS, APPROVAL_TASKS, DISCOVERY_AGENTS, FINISHED, now_iso
@@ -79,6 +79,9 @@ class AgentOperations:
         t = self._task(task_id)
         if not self._can_rerun(t):
             raise InvalidState("Only failed tasks without side effects can be run again.")
+        if t["task_type"] in ADMIN_TASKS and self.svc.agents._discovery_active(t["agent_id"]):
+            raise Conflict("A check of these official websites is already running; its result will appear here.",
+                           code="check_running")
         rows = self.store.update("agent_tasks", dict(status="queued", stage="queued", attempts=0, error_code=None, error_message=None,
                                                      completed_at=None, locked_by=None, cancel_requested=False, run_after=now_iso()),
                                  {"id": t["id"], "status": "failed"})
