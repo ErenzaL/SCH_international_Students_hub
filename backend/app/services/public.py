@@ -9,7 +9,9 @@ from app.core.errors import NotFound
 from app.repositories.base import FileStorage, Query, Store, get_many, get_one
 from app.services.announcements import AnnouncementService, compute_status, excerpt, today_kst
 from app.services.document_attachments import public_details
+from app.services.ingestion.normalize import content_hash
 from app.services.originals import DOCX_MIME, PDF_MIME, docx_preview_html, file_kind, original_info
+from app.services.translation.auto import public_view
 
 PRIVATE_SOURCE_FILTER = {"authority_type": "supporter_submitted"}
 
@@ -19,7 +21,6 @@ class PublicService:
         self.store = store
         self.ann = announcements
         self.storage = storage
-        self.announcement_translator: Any = None   # machine / verified translations shown to students
 
     # ---------------------------------------------------------- categories
     def categories(self, with_counts: bool) -> list[dict[str, Any]]:
@@ -45,15 +46,25 @@ class PublicService:
                     url=source.get("original_url") or (doc or {}).get("canonical_url"),
                     authority_type=source["authority_type"], scope=source["scope"])
 
-    def _available_languages(self, announcement_ids: list[str]) -> dict[str, list[str]]:
-        if not announcement_ids:
+    def _approved_translations(self, rows: list[dict[str, Any]], bodies: dict[str, str]
+                               ) -> dict[str, dict[str, dict[str, Any]]]:
+        """announcement id -> {language: what students may see} for every row, in ONE query (no per-card lookups).
+        Each row passes ``public_view``: reviewer-approved, made from exactly the current original (content hash), not
+        outdated. Queued, machine, draft, in-review, rejected and stale rows never appear."""
+        if not rows:
             return {}
-        rows, _ = self.store.select("announcement_translations", Query(
-            in_={"announcement_id": announcement_ids}, eq={"translation_status": "human_approved", "is_outdated": False},
-            cols="announcement_id,language_code"))
-        out: dict[str, list[str]] = {}
-        for r in rows:
-            out.setdefault(r["announcement_id"], []).append(r["language_code"])
+        found, _ = self.store.select("announcement_translations", Query(
+            in_={"announcement_id": [a["id"] for a in rows]},
+            eq={"translation_status": "human_approved", "is_outdated": False}))
+        by_ann: dict[str, list[dict[str, Any]]] = {}
+        for t in found:
+            by_ann.setdefault(t["announcement_id"], []).append(t)
+        out: dict[str, dict[str, dict[str, Any]]] = {}
+        for a in rows:
+            body = bodies.get(a["id"], "")
+            h = content_hash(f"{a['title']}\n\n{body}")
+            views = {t["language_code"]: public_view(a, body, h, t["language_code"], t) for t in by_ann.get(a["id"], [])}
+            out[a["id"]] = {lang: v for lang, v in views.items() if v is not None}
         return out
 
     def _summaries(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -61,7 +72,9 @@ class PublicService:
         sources = get_many(self.store, "knowledge_sources", [d["source_id"] for d in docs.values()])
         versions = get_many(self.store, "document_versions",
                             [d.get("current_version_id") for d in docs.values()])
-        langs = self._available_languages([r["id"] for r in rows])
+        bodies = {r["id"]: (versions.get((docs.get(r["document_id"]) or {}).get("current_version_id")) or {})
+                  .get("extracted_text") or "" for r in rows}
+        approved = self._approved_translations(rows, bodies)
         today = today_kst()
         out = []
         for a in rows:
@@ -74,10 +87,10 @@ class PublicService:
                 event_date=a.get("event_date"), deadline=a.get("deadline"), published_at=published,
                 status=compute_status(a.get("valid_from"), a.get("deadline"), today),
                 original_language=a["original_language"],
-                available_languages=sorted({a["original_language"], *langs.get(a["id"], [])}),
+                available_languages=sorted({a["original_language"], *approved.get(a["id"], {})}),
                 excerpt=excerpt(ver.get("extracted_text", "")), is_test_data=a["is_test_data"],
                 source=self._source_ref(src, doc),
-                _ver=ver, _doc=doc))
+                _ver=ver, _doc=doc, _approved=approved.get(a["id"], {})))
         return out
 
     def list_announcements(self, *, q: str | None, category: str | None, language: str | None, status: str | None,
@@ -102,7 +115,8 @@ class PublicService:
         or_eq: list[tuple[str, Any]] = []
         if language:
             ids = {r["announcement_id"] for r in self.store.select("announcement_translations", Query(
-                eq={"language_code": language, "translation_status": "human_approved"}, cols="announcement_id"))[0]}
+                eq={"language_code": language, "translation_status": "human_approved", "is_outdated": False},
+                cols="announcement_id"))[0]}
             if language == "ko":
                 or_eq = [("original_language", "ko")]
             else:
@@ -110,18 +124,13 @@ class PublicService:
         rows, total = self._query_announcements(eq, gt, lt, gte, in_, is_null, or_eq, q, status, page, size)
         out = []
         for s, a in zip(self._summaries(rows), rows, strict=True):
-            tr = self._ann_translation(a, (s["_ver"] or {}).get("extracted_text") or "", display_language)
-            s.update(display_title=tr["title"] if tr else None, display_title_status=tr["status"] if tr else None)
+            # the reader's language: approved title AND preview, or the original (display_language says which)
+            tr = s["_approved"].get(display_language) if display_language else None
+            s.update(display_title=tr["title"] if tr else None, display_title_status=tr["status"] if tr else None,
+                     display_excerpt=excerpt(tr["body"]) if tr else None,
+                     display_language=display_language if tr else a["original_language"])
             out.append({k: v for k, v in s.items() if not k.startswith("_")})
         return out, total
-
-    def _ann_translation(self, a: dict[str, Any], body: str, language: str | None) -> dict[str, Any] | None:
-        if not language or self.announcement_translator is None:
-            return None
-        from app.services.ingestion.normalize import content_hash
-
-        return self.announcement_translator.public_translation(a, body, content_hash(f"{a['title']}\n\n{body}"),
-                                                               language)
 
     def _query_announcements(self, eq, gt, lt, gte, in_, is_null, or_eq, q, status, page, size):  # type: ignore[no-untyped-def]
         # "active" must also admit announcements without a deadline, which a single AND filter cannot express,
@@ -145,14 +154,16 @@ class PublicService:
         s = self._summaries([a])[0]
         ver = s.pop("_ver")
         s.pop("_doc")
+        approved = s.pop("_approved")
         if not ver:
             raise NotFound("Announcement not found.")
+        # ``body`` is always the approved original; ``translation`` only a reviewer-approved translation of exactly
+        # that text (None = no translation to show for ``language``)
         s.update(body=ver["extracted_text"], source_published_at=ver.get("source_published_at"),
                  verified_at=ver.get("approved_at"), version_id=ver["id"],
-                 translations=[dict(language=t["language_code"], title=t["title"], body=t["body"],
-                                    translation_status="human_approved", reviewed_at=t["reviewed_at"])
-                               for t in self.ann._translations(a["id"], public=True)],
-                 translation=self._ann_translation(a, ver["extracted_text"], language), requested_language=language)
+                 translations=[dict(language=lang, title=v["title"], body=v["body"], translation_status="human_approved",
+                                    reviewed_at=v["reviewed_at"]) for lang, v in sorted(approved.items())],
+                 translation=approved.get(language) if language else None, requested_language=language)
         return s
 
     # ------------------------------------------------------------ knowledge

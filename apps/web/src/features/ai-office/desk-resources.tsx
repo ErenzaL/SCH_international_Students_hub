@@ -23,8 +23,10 @@ function useGuides(categories: string[]) {
 }
 
 function useAnnouncements(category: string | undefined) {
-  return useApi<AnnouncementSummary[]>(`office-ann:${category ?? "all"}`, async () =>
-    (await api.get<Page<AnnouncementSummary>>("/api/v1/announcements", { category, page_size: 6 })).items);
+  const locale = useLocale();   // titles in the site language where a reviewer-approved translation exists
+  return useApi<AnnouncementSummary[]>(`office-ann:${category ?? "all"}:${locale}`, async () =>
+    (await api.get<Page<AnnouncementSummary>>("/api/v1/announcements",
+      { category, page_size: 6, display_language: locale })).items);
 }
 
 /** Published announcements that are running or upcoming, soonest date first (event date, else deadline). */
@@ -95,7 +97,7 @@ export function NoticesList({ category }: { category?: string }) {
       {data && data.length > 0 && (
         <ul className="space-y-0.5 text-sm">
           {data.map((a) => (
-            <Item key={a.id} href={`/announcements/${a.id}`} title={a.title}
+            <Item key={a.id} href={`/announcements/${a.id}`} title={a.display_title ?? a.title}
               meta={a.deadline ? t("deadlineOn", { date: formatDate(a.deadline, locale) }) : formatDate(a.published_at, locale)}
               icon={<Megaphone className="size-4" />} />
           ))}
@@ -109,9 +111,9 @@ export function NoticesList({ category }: { category?: string }) {
 export function EventsList() {
   const t = useTranslations("office.lists");
   const locale = useLocale();
-  const { data, loading, error, reload } = useApi<AnnouncementSummary[]>("office-events", async () => {
+  const { data, loading, error, reload } = useApi<AnnouncementSummary[]>(`office-events:${locale}`, async () => {
     const [active, soon] = await Promise.all(["active", "upcoming"].map((status) =>
-      api.get<Page<AnnouncementSummary>>("/api/v1/announcements", { status, page_size: 20 })));
+      api.get<Page<AnnouncementSummary>>("/api/v1/announcements", { status, page_size: 20, display_language: locale })));
     return upcoming([...active.items, ...soon.items]);
   });
   return (
@@ -121,7 +123,7 @@ export function EventsList() {
       {data && data.length > 0 && (
         <ul className="space-y-0.5 text-sm">
           {data.map((a) => (
-            <Item key={a.id} href={`/announcements/${a.id}`} title={a.title}
+            <Item key={a.id} href={`/announcements/${a.id}`} title={a.display_title ?? a.title}
               meta={[a.event_date && t("eventOn", { date: formatDate(a.event_date, locale) }),
                 a.deadline && t("deadlineOn", { date: formatDate(a.deadline, locale) })].filter(Boolean).join(" · ")}
               icon={<CalendarDays className="size-4" />} />
@@ -148,7 +150,7 @@ export function OpportunitiesList({ announcementCategory, categories }: { announ
       {(ann.data?.length ?? 0) + (guides.data?.length ?? 0) > 0 && (
         <ul className="space-y-0.5 text-sm">
           {ann.data?.map((a) => (
-            <Item key={a.id} href={`/announcements/${a.id}`} title={a.title}
+            <Item key={a.id} href={`/announcements/${a.id}`} title={a.display_title ?? a.title}
               meta={a.deadline ? t("deadlineOn", { date: formatDate(a.deadline, locale) }) : t("fromAnnouncements")}
               icon={<Megaphone className="size-4" />} />
           ))}

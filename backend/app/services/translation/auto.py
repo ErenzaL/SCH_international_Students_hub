@@ -160,6 +160,21 @@ def automation_state(row: dict[str, Any] | None, job: dict[str, Any] | None, set
     return "human_draft"
 
 
+def public_view(a: dict[str, Any], body: str, content_hash: str, language: str,
+                row: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The one rule for what students may see of an announcement translation row: a reviewer-approved
+    (``human_approved``) translation of exactly the current original (``source_content_hash`` = ``content_hash`` and
+    not flagged outdated). Queued, machine, draft, in-review, rejected and outdated rows give None (= the original)."""
+    if row is None or language == a["original_language"]:
+        return None
+    if row.get("is_outdated") or row.get("source_content_hash") != content_hash:
+        return None
+    if row["translation_status"] != "human_approved":
+        return None
+    return dict(status="verified", language=language, title=row["title"], body=row["body"],
+                high_risk=is_high_risk(a["title"], body), reviewed_at=row.get("reviewed_at"), generated_at=None)
+
+
 def clean_targets(targets: Any, original: str, allowed: list[str]) -> list[str]:
     """Selected machine-translation languages: known, in this release's scope, never the original, no duplicates."""
     out: list[str] = []
@@ -488,13 +503,7 @@ class AnnouncementAutoTranslator:
         PUBLIC_MACHINE_TRANSLATIONS says (Release 1 rule). None = show the original."""
         if not language or language == a["original_language"]:
             return None
-        row = self._row(a["id"], language)
-        if row is None or row.get("is_outdated") or row.get("source_content_hash") != content_hash:
-            return None
-        if row["translation_status"] != "human_approved":
-            return None
-        return dict(status="verified", language=language, title=row["title"], body=row["body"],
-                    high_risk=is_high_risk(a["title"], body), reviewed_at=row.get("reviewed_at"), generated_at=None)
+        return public_view(a, body, content_hash, language, self._row(a["id"], language))
 
     def blocked_reason(self, a: dict[str, Any] | None, language: str | None, row: dict[str, Any] | None
                        ) -> dict[str, str] | None:
