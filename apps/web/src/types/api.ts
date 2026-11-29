@@ -92,9 +92,13 @@ export interface AnnouncementSummary {
   excerpt: string;
   is_test_data: boolean;
   source: SourceRef;
-  /** title in the requested display language when a translation students may see exists */
+  /** title in the requested display language when a reviewer-approved translation of the current text exists */
   display_title?: string | null;
   display_title_status?: "verified" | "machine" | null;
+  /** preview made from that approved translation (null = no translation: show `excerpt`, the original) */
+  display_excerpt?: string | null;
+  /** language of `display_title` / `display_excerpt`, or the original language when there is no translation */
+  display_language?: LanguageCode;
 }
 
 export interface PublicTranslation {

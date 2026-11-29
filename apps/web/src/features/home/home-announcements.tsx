@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { AnnouncementCard } from "@/features/announcements/announcement-card";
+import { cardText } from "@/features/announcements/display";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { formatDate } from "@/lib/utils";
@@ -16,8 +17,11 @@ import type { AnnouncementSummary, Page } from "@/types/api";
 export function HomeAnnouncements() {
   const t = useTranslations("home");
   const locale = useLocale();
-  const { data, error, loading, reload } = useApi<Page<AnnouncementSummary>>("home-announcements", () =>
-    api.get<Page<AnnouncementSummary>>("/api/v1/announcements", { status: "active", page_size: 20 }),
+  // titles and previews in the site language (approved translations only); the key changes with the language,
+  // so switching languages refetches at once
+  const query = { status: "active", page_size: 20, display_language: locale };
+  const { data, error, loading, reload } = useApi<Page<AnnouncementSummary>>(`home-announcements:${locale}`, () =>
+    api.get<Page<AnnouncementSummary>>("/api/v1/announcements", query),
   );
 
   const latest = data?.items.slice(0, 3) ?? [];
@@ -42,7 +46,7 @@ export function HomeAnnouncements() {
         {!loading && !error && latest.length === 0 && (
           <EmptyState title={t("latestEmptyTitle")} description={t("latestEmptyBody")} />
         )}
-        {latest.length > 0 && (
+        {!loading && latest.length > 0 && (
           <ul className="grid gap-4 md:grid-cols-3">
             {latest.map((a) => (
               <li key={a.id}>
@@ -62,7 +66,7 @@ export function HomeAnnouncements() {
         {!loading && !error && deadlines.length === 0 && (
           <EmptyState title={t("deadlinesEmptyTitle")} description={t("deadlinesEmptyBody")} />
         )}
-        {deadlines.length > 0 && (
+        {!loading && deadlines.length > 0 && (
           <Card>
             <ul className="divide-y divide-border">
               {deadlines.map((a) => (
@@ -71,7 +75,7 @@ export function HomeAnnouncements() {
                     href={`/announcements/${a.id}`}
                     className="flex flex-wrap items-center justify-between gap-2 p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="font-medium">{a.title}</span>
+                    <span className="font-medium" lang={cardText(a, locale).language}>{cardText(a, locale).title}</span>
                     <span className="text-sm font-semibold text-primary">
                       {t("dueOn", { date: formatDate(a.deadline, locale) })}
                     </span>
