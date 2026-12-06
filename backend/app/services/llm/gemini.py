@@ -27,6 +27,7 @@ import re
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.services.llm.base import LLMError, LLMResult
@@ -42,6 +43,67 @@ _EFFORT_TO_LEVEL = {"low": "low", "medium": "medium", "high": "high", "xhigh": "
 # extra output budget for thinking on top of the visible-answer cap (thinking may count toward max_output_tokens)
 _THINKING_HEADROOM = {"": 2048, "minimal": 256, "low": 1024, "medium": 4096, "high": 8192}
 INTERACTIVE_MAX_TOKENS = 4096   # calls at or below this size are interactive (short timeout); larger = jobs
+
+
+@dataclass(frozen=True)
+class GeminiRoute:
+    """How requests reach Google: the Gemini API directly, through a gateway (``base_url``) or Vertex AI."""
+    base_url: str = ""
+    vertex: bool = False
+    project: str = ""
+    location: str = "global"
+    service_account_json: str = field(default="", repr=False)
+
+    @classmethod
+    def from_settings(cls, s: Any) -> GeminiRoute:
+        return cls(base_url=(getattr(s, "gemini_base_url", "") or "").strip(),
+                   vertex=bool(getattr(s, "gemini_vertex", False)),
+                   project=(getattr(s, "google_cloud_project", "") or "").strip(),
+                   location=(getattr(s, "google_cloud_location", "") or "global").strip(),
+                   service_account_json=getattr(s, "google_service_account_json", "") or "")
+
+    @property
+    def name(self) -> str:
+        return "vertex" if self.vertex else ("gateway" if self.base_url else "direct")
+
+
+def make_genai_client(api_key: str, route: GeminiRoute | None = None, *, retry: bool = True) -> Any:
+    """A google-genai client for the configured route (never logs or returns the key / credentials)."""
+    from google import genai
+    from google.genai import types
+
+    route = route or GeminiRoute()
+    opts: dict[str, Any] = {}
+    if not retry:
+        opts["retry_options"] = types.HttpRetryOptions(attempts=1)   # GeminiProvider retries itself
+    if route.base_url and not route.vertex:
+        opts["base_url"] = route.base_url.rstrip("/") + "/"
+    http_options = types.HttpOptions(**opts) if opts else None
+    if route.vertex:
+        import json
+
+        try:
+            info = json.loads(route.service_account_json) if route.service_account_json.strip() else None
+        except ValueError as exc:
+            raise LLMError("llm_auth", "GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON.") from exc
+        credentials = None
+        if info is not None:
+            from google.oauth2 import service_account
+
+            credentials = service_account.Credentials.from_service_account_info(
+                info, scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        project = route.project or (info or {}).get("project_id") or None
+        if not project:
+            raise LLMError("llm_auth", "Vertex AI needs GOOGLE_CLOUD_PROJECT or a service account JSON.")
+        try:
+            return genai.Client(vertexai=True, project=project, location=route.location or "global",
+                                credentials=credentials, http_options=http_options)
+        except ValueError as exc:
+            raise LLMError("llm_auth", "Vertex AI credentials are not configured.") from exc
+    try:   # without a key the SDK reads GEMINI_API_KEY / GOOGLE_API_KEY from the environment
+        return genai.Client(api_key=api_key or None, http_options=http_options)
+    except ValueError as exc:
+        raise LLMError("llm_auth", "The Gemini API key is not configured.") from exc
 
 
 class _Failure(Exception):
@@ -74,7 +136,7 @@ class GeminiProvider:
                  max_attempts: int = 2, retry_base: float = 0.8, retry_max_delay: float = 8.0,
                  deadline: float = 45.0, fast_timeout: float = 12.0,
                  client_factory: Callable[[], Any] | None = None, sleep: Callable[[float], None] = time.sleep,
-                 attempt_gate: Callable[[], bool] | None = None):
+                 attempt_gate: Callable[[], bool] | None = None, route: GeminiRoute | None = None):
         self.primary = primary.strip()
         self.fallback = (fallback or "").strip()
         if self.fallback == self.primary:
@@ -96,6 +158,7 @@ class GeminiProvider:
         self._api_key = api_key
         self._client: Any = None
         self._client_factory = client_factory
+        self.route = route or GeminiRoute()
         self._sleep = sleep
         self._circuit: dict[str, dict[str, Any]] = {}
         #: background providers: consulted before EVERY attempt (retries and fallback included); False = stop now
@@ -179,14 +242,7 @@ class GeminiProvider:
             if self._client_factory is not None:
                 self._client = self._client_factory()
             else:
-                from google import genai
-                from google.genai import types
-
-                opts = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))  # we retry ourselves
-                try:   # without a key the SDK reads GEMINI_API_KEY / GOOGLE_API_KEY from the environment
-                    self._client = genai.Client(api_key=self._api_key or None, http_options=opts)
-                except ValueError as exc:
-                    raise LLMError("llm_auth", "The Gemini API key is not configured.") from exc
+                self._client = make_genai_client(self._api_key, self.route, retry=False)
         return self._client
 
     def _config(self, system: str, max_tokens: int, effort: str | None, fast: bool = False) -> Any:

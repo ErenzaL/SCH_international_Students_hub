@@ -183,11 +183,12 @@ def build_llm_provider(provider: str, api_key: str, model: str = "claude-opus-5-
     if p in ("anthropic", "claude"):
         return AnthropicProvider(api_key, model or "claude-opus-5-5", effort or "medium", timeout)
     if p in ("gemini", "google"):
-        from app.services.llm.gemini import GeminiProvider
+        from app.services.llm.gemini import GeminiProvider, GeminiRoute
 
         s = settings
         return GeminiProvider(
             api_key,
+            route=GeminiRoute.from_settings(s),
             primary=getattr(s, "gemini_primary_model", "") or "gemini-3.6-flash",
             fallback=getattr(s, "gemini_fallback_model", "gemini-3.5-flash-lite"),
             request_timeout=getattr(s, "llm_request_timeout_seconds", 30.0),

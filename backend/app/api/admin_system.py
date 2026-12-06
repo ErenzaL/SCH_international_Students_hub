@@ -109,7 +109,9 @@ def llm_check(svc: Services = Depends(get_services), user: AuthUser = Depends(re
     for role, model in (("primary", getattr(llm, "primary", "")), ("fallback", getattr(llm, "fallback", ""))):
         if model:
             probes += [dict(row, role=role) for row in llm.probe(model)]
-    return dict(provider=llm.name, primary=getattr(llm, "primary", None), fallback=getattr(llm, "fallback", None) or None,
+    route = getattr(llm, "route", None)
+    return dict(provider=llm.name, route=route.name if route is not None else "direct",
+                primary=getattr(llm, "primary", None), fallback=getattr(llm, "fallback", None) or None,
                 probes=probes, health=llm.health() if hasattr(llm, "health") else {},
                 last_error_by_model=usage.snapshot().get("last_error_by_model", {}))
 

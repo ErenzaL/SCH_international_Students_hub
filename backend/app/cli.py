@@ -235,13 +235,17 @@ def check_llm(settings, *, generate: bool, list_models: bool = False) -> int:  #
     if chosen not in ("gemini", "google"):
         print(f"LLM_PROVIDER={settings.llm_provider!r}: check-llm validates Gemini and Ollama models only.")
         return 0
-    from google import genai
     from google.genai import errors
 
+    from app.services.llm.base import LLMError
+    from app.services.llm.gemini import GeminiRoute, make_genai_client
+
+    route = GeminiRoute.from_settings(settings)
+    print(f"route: {route.name}")
     try:
-        client = genai.Client(api_key=settings.llm_api_key or None)
-    except ValueError:
-        print("No Gemini API key: set LLM_API_KEY (or GEMINI_API_KEY).", file=sys.stderr)
+        client = make_genai_client(settings.llm_api_key, route)
+    except LLMError as exc:
+        print(f"{exc.message} (set LLM_API_KEY, or the Vertex AI settings).", file=sys.stderr)
         return 2
     ok = True
     if list_models:
