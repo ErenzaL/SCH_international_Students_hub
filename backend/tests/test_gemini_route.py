@@ -92,3 +92,35 @@ def test_route_secrets_are_not_in_repr() -> None:
                  gemini_gateway_token="SECRET2")
     assert "SECRET" not in repr(s) and "SECRET" not in repr(GeminiRoute.from_settings(s))
     assert "SECRET2" not in repr(s) and "SECRET2" not in repr(GeminiRoute.from_settings(s))
+
+
+RELAY = "https://ref123.supabase.co/functions/v1/gemini-relay"
+
+
+def test_supabase_relay_uses_the_projects_service_key_and_pins_tokyo(captured: Captured) -> None:
+    s = Settings(_env_file=None, llm_provider="gemini", llm_api_key="test-key", gemini_base_url=RELAY,
+                 supabase_url="https://ref123.supabase.co", supabase_service_role_key="service-key")
+    llm = build_llm_from_settings(s)
+    assert llm.route.name == "supabase-relay"                            # type: ignore[attr-defined]
+    llm._get_client()                                                    # type: ignore[attr-defined]
+    opts = captured.kwargs["http_options"]
+    assert captured.kwargs["api_key"] == "test-key"                       # usage stays on the AI Studio key
+    assert opts.base_url == RELAY + "/"
+    assert opts.headers == {"x-relay-token": "service-key", "x-region": "ap-northeast-1"}
+
+
+def test_supabase_relay_region_and_token_can_be_overridden(captured: Captured) -> None:
+    s = Settings(_env_file=None, llm_provider="gemini", llm_api_key="k", gemini_base_url=RELAY,
+                 supabase_url="https://ref123.supabase.co", supabase_service_role_key="service-key",
+                 gemini_gateway_token="relay-token", gemini_gateway_region="us-east-1")
+    build_llm_from_settings(s)._get_client()                             # type: ignore[attr-defined]
+    assert captured.kwargs["http_options"].headers == {"x-relay-token": "relay-token", "x-region": "us-east-1"}
+
+
+def test_service_key_is_never_sent_to_another_supabase_project(captured: Captured) -> None:
+    s = Settings(_env_file=None, llm_provider="gemini", llm_api_key="k",
+                 gemini_base_url="https://someone-else.supabase.co/functions/v1/gemini-relay",
+                 supabase_url="https://ref123.supabase.co", supabase_service_role_key="service-key")
+    build_llm_from_settings(s)._get_client()                             # type: ignore[attr-defined]
+    headers = captured.kwargs["http_options"].headers or {}
+    assert "service-key" not in str(headers) and "x-relay-token" not in headers

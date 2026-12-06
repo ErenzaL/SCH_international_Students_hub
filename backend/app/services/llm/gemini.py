@@ -29,6 +29,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urlparse
 
 from app.services.llm.base import LLMError, LLMResult
 from app.services.llm.usage import usage
@@ -53,20 +54,55 @@ class GeminiRoute:
     project: str = ""
     location: str = "global"
     service_account_json: str = field(default="", repr=False)
-    gateway_token: str = field(default="", repr=False)   # Cloudflare AI Gateway authentication token
+    gateway_token: str = field(default="", repr=False)   # gateway / relay authentication token
+    gateway_region: str = ""                              # relay execution region (Supabase x-region)
+    supabase_key: str = field(default="", repr=False)     # the relay accepts this project's service-role key
 
     @classmethod
     def from_settings(cls, s: Any) -> GeminiRoute:
-        return cls(base_url=(getattr(s, "gemini_base_url", "") or "").strip(),
+        base_url = (getattr(s, "gemini_base_url", "") or "").strip()
+        own_host = (urlparse(getattr(s, "supabase_url", "") or "").hostname or "").lower()
+        # the service-role key only ever goes to this project's own Supabase host
+        same_project = bool(own_host) and (urlparse(base_url).hostname or "").lower() == own_host
+        return cls(base_url=base_url,
                    vertex=bool(getattr(s, "gemini_vertex", False)),
                    project=(getattr(s, "google_cloud_project", "") or "").strip(),
                    location=(getattr(s, "google_cloud_location", "") or "global").strip(),
                    service_account_json=getattr(s, "google_service_account_json", "") or "",
-                   gateway_token=(getattr(s, "gemini_gateway_token", "") or "").strip())
+                   gateway_token=(getattr(s, "gemini_gateway_token", "") or "").strip(),
+                   gateway_region=(getattr(s, "gemini_gateway_region", "") or "").strip(),
+                   supabase_key=(getattr(s, "supabase_service_role_key", "") or "").strip() if same_project else "")
+
+    @property
+    def is_supabase_relay(self) -> bool:
+        """GEMINI_BASE_URL points at this project's ``gemini-relay`` Edge Function (supabase/functions)."""
+        host = (urlparse(self.base_url).hostname or "").lower()
+        return host.endswith(".supabase.co") and "/functions/v1/gemini-relay" in self.base_url
+
+    def gateway_headers(self) -> dict[str, str]:
+        """Extra request headers for the gateway: Cloudflare's token header, or the relay token + pinned region.
+        The relay accepts this project's service-role key, so by default nothing new has to be configured."""
+        host = (urlparse(self.base_url).hostname or "").lower()
+        if host == "gateway.ai.cloudflare.com":
+            return {"cf-aig-authorization": f"Bearer {self.gateway_token}"} if self.gateway_token else {}
+        if not self.base_url:
+            return {}
+        headers: dict[str, str] = {}
+        token = self.gateway_token or (self.supabase_key if self.is_supabase_relay else "")
+        if token:
+            headers["x-relay-token"] = token
+        region = self.gateway_region or ("ap-northeast-1" if self.is_supabase_relay else "")
+        if region:
+            headers["x-region"] = region
+        return headers
 
     @property
     def name(self) -> str:
-        return "vertex" if self.vertex else ("gateway" if self.base_url else "direct")
+        if self.vertex:
+            return "vertex"
+        if self.is_supabase_relay:
+            return "supabase-relay"
+        return "gateway" if self.base_url else "direct"
 
 
 def make_genai_client(api_key: str, route: GeminiRoute | None = None, *, retry: bool = True) -> Any:
@@ -80,8 +116,9 @@ def make_genai_client(api_key: str, route: GeminiRoute | None = None, *, retry: 
         opts["retry_options"] = types.HttpRetryOptions(attempts=1)   # GeminiProvider retries itself
     if route.base_url and not route.vertex:
         opts["base_url"] = route.base_url.rstrip("/") + "/"
-        if route.gateway_token:   # authenticated Cloudflare AI Gateway (the Google key is still sent as usual)
-            opts["headers"] = {"cf-aig-authorization": f"Bearer {route.gateway_token}"}
+        headers = route.gateway_headers()   # the Google key is still sent as usual
+        if headers:
+            opts["headers"] = headers
     http_options = types.HttpOptions(**opts) if opts else None
     if route.vertex:
         import json

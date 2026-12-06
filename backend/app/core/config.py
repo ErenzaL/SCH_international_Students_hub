@@ -195,11 +195,15 @@ class Settings(BaseSettings):
     #   https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway_name>/google-ai-studio - same key, same billing
     #   (AI Studio prepaid credits); the request leaves from the gateway's network instead of the server's IP.
     #   New Cloudflare gateways require authentication: put the gateway's token in GEMINI_GATEWAY_TOKEN.
+    #   Or this project's own relay (supabase/functions/gemini-relay, runs in Tokyo):
+    #   GEMINI_BASE_URL=https://<project-ref>.supabase.co/functions/v1/gemini-relay - it authenticates with
+    #   SUPABASE_SERVICE_ROLE_KEY, so nothing else has to be set.
     # * GEMINI_VERTEX=true: Gemini on Vertex AI (Google Cloud) with a service account (GOOGLE_SERVICE_ACCOUNT_JSON =
     #   the key file's JSON content, role "Vertex AI User"). Billed to the Cloud billing account, not the AI Studio
     #   prepaid credits. LLM_API_KEY is not used then.
     gemini_base_url: str = ""
-    gemini_gateway_token: str = Field(default="", repr=False)   # Cloudflare AI Gateway token (cf-aig-authorization)
+    gemini_gateway_token: str = Field(default="", repr=False)   # gateway token (Cloudflare) / relay token override
+    gemini_gateway_region: str = ""   # Supabase relay region (x-region); default ap-northeast-1 (Tokyo)
     gemini_vertex: bool = False
     google_cloud_project: str = ""           # Vertex: defaults to the service account's project_id
     google_cloud_location: str = "global"    # Vertex: "global" or a region such as us-central1
