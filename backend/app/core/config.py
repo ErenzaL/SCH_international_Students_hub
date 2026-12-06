@@ -194,10 +194,12 @@ class Settings(BaseSettings):
     # * GEMINI_BASE_URL: send the same Gemini API requests through a gateway, e.g. Cloudflare AI Gateway
     #   https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway_name>/google-ai-studio - same key, same billing
     #   (AI Studio prepaid credits); the request leaves from the gateway's network instead of the server's IP.
+    #   New Cloudflare gateways require authentication: put the gateway's token in GEMINI_GATEWAY_TOKEN.
     # * GEMINI_VERTEX=true: Gemini on Vertex AI (Google Cloud) with a service account (GOOGLE_SERVICE_ACCOUNT_JSON =
     #   the key file's JSON content, role "Vertex AI User"). Billed to the Cloud billing account, not the AI Studio
     #   prepaid credits. LLM_API_KEY is not used then.
     gemini_base_url: str = ""
+    gemini_gateway_token: str = Field(default="", repr=False)   # Cloudflare AI Gateway token (cf-aig-authorization)
     gemini_vertex: bool = False
     google_cloud_project: str = ""           # Vertex: defaults to the service account's project_id
     google_cloud_location: str = "global"    # Vertex: "global" or a region such as us-central1

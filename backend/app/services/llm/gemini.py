@@ -53,6 +53,7 @@ class GeminiRoute:
     project: str = ""
     location: str = "global"
     service_account_json: str = field(default="", repr=False)
+    gateway_token: str = field(default="", repr=False)   # Cloudflare AI Gateway authentication token
 
     @classmethod
     def from_settings(cls, s: Any) -> GeminiRoute:
@@ -60,7 +61,8 @@ class GeminiRoute:
                    vertex=bool(getattr(s, "gemini_vertex", False)),
                    project=(getattr(s, "google_cloud_project", "") or "").strip(),
                    location=(getattr(s, "google_cloud_location", "") or "global").strip(),
-                   service_account_json=getattr(s, "google_service_account_json", "") or "")
+                   service_account_json=getattr(s, "google_service_account_json", "") or "",
+                   gateway_token=(getattr(s, "gemini_gateway_token", "") or "").strip())
 
     @property
     def name(self) -> str:
@@ -78,6 +80,8 @@ def make_genai_client(api_key: str, route: GeminiRoute | None = None, *, retry: 
         opts["retry_options"] = types.HttpRetryOptions(attempts=1)   # GeminiProvider retries itself
     if route.base_url and not route.vertex:
         opts["base_url"] = route.base_url.rstrip("/") + "/"
+        if route.gateway_token:   # authenticated Cloudflare AI Gateway (the Google key is still sent as usual)
+            opts["headers"] = {"cf-aig-authorization": f"Bearer {route.gateway_token}"}
     http_options = types.HttpOptions(**opts) if opts else None
     if route.vertex:
         import json

@@ -48,6 +48,16 @@ def test_gateway_route_keeps_the_key_and_changes_only_the_base_url(captured: Cap
     llm._get_client()                                                    # type: ignore[attr-defined]
     assert captured.kwargs["api_key"] == "test-key"
     assert captured.kwargs["http_options"].base_url == url + "/"
+    assert not captured.kwargs["http_options"].headers                   # no token: unauthenticated gateway
+
+
+def test_authenticated_gateway_sends_the_cloudflare_token_and_the_key(captured: Captured) -> None:
+    url = "https://gateway.ai.cloudflare.com/v1/acct/sch-hub/google-ai-studio"
+    s = Settings(_env_file=None, llm_provider="gemini", llm_api_key="test-key", gemini_base_url=url,
+                 gemini_gateway_token="cf-token")
+    build_llm_from_settings(s)._get_client()                             # type: ignore[attr-defined]
+    assert captured.kwargs["api_key"] == "test-key"
+    assert captured.kwargs["http_options"].headers == {"cf-aig-authorization": "Bearer cf-token"}
 
 
 def test_vertex_route_uses_the_service_account_and_not_the_key(captured: Captured, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -78,5 +88,7 @@ def test_vertex_route_errors_are_clear_and_secret_free(captured: Captured) -> No
 
 
 def test_route_secrets_are_not_in_repr() -> None:
-    s = Settings(_env_file=None, google_service_account_json='{"private_key": "SECRET"}')
+    s = Settings(_env_file=None, google_service_account_json='{"private_key": "SECRET"}',
+                 gemini_gateway_token="SECRET2")
     assert "SECRET" not in repr(s) and "SECRET" not in repr(GeminiRoute.from_settings(s))
+    assert "SECRET2" not in repr(s) and "SECRET2" not in repr(GeminiRoute.from_settings(s))

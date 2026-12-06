@@ -1,6 +1,6 @@
 # Environment variables
 
-Generated from the code by `scripts/env_inventory.py`; do not edit by hand. 201 variables of the **API service**. Whether a value is set on
+Generated from the code by `scripts/env_inventory.py`; do not edit by hand. 202 variables of the **API service**. Whether a value is set on
 Render cannot be seen from here: check with `python -m app.cli doctor` (prints "set" or "not set", never a value) or in the dashboard.
 
 After changing a variable on Render the service restarts by itself (choose *Save, rebuild and deploy* only for the web variables).
@@ -149,6 +149,7 @@ The worker refuses to start when a Supabase, Gemini or cron secret is set on tha
 | `LLM_TIMEOUT_SECONDS` | setting | optional | `120.0` | — |  |
 | `GEMINI_THINKING_LEVEL` | setting | optional | `low` | render.yaml, .env.example | minimal / low / medium / high ("" = model default) |
 | `GEMINI_BASE_URL` | setting | optional | — | — | Default: the Gemini API directly with LLM_API_KEY. Google rejects some hosting IPs with "400 FAILED_PRECONDITION: User location is not supported for the API use" (seen on |
+| `GEMINI_GATEWAY_TOKEN` | setting | optional | — | — | Cloudflare AI Gateway token (cf-aig-authorization) |
 | `GEMINI_VERTEX` | setting | optional | `False` | — |  |
 | `GOOGLE_CLOUD_PROJECT` | setting | optional | — | — | Vertex: defaults to the service account's project_id |
 | `GOOGLE_CLOUD_LOCATION` | setting | optional | `global` | — | Vertex: "global" or a region such as us-central1 |
