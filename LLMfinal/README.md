@@ -1,5 +1,4 @@
-# SCH International Student Hub — LLM 기말 프로젝트 제출본
-
+# SCH International Student Hub
 [English](README.en.md) · **한국어**
 
 > 순천향대학교 외국인 유학생을 위한 다국어 RAG(검색 증강 생성) 정보 허브.
