@@ -1,0 +1,79 @@
+[
+ {
+  "document_id": "672ffe31-109b-47d8-942e-9a7dd8b9ca37",
+  "version_id": "9551711d-3960-4d0b-8c6f-2cda7931f47d",
+  "title": "Guide for International Student in Korea",
+  "extractor": "pymupdf",
+  "extracted_chars": 157061,
+  "file_sha256_16": "163b819fbd35c475",
+  "verification_status": "approved",
+  "file_bytes": 2219636,
+  "pages": 104
+ },
+ {
+  "document_id": "da416585-7ae2-40e9-b158-f252fab6be57",
+  "version_id": "dc08c44c-56b1-4b89-9ff6-7394a181fe47",
+  "title": "모집요강",
+  "extractor": "pymupdf",
+  "extracted_chars": 18092,
+  "file_sha256_16": "3c19b0f314e5250c",
+  "verification_status": "approved",
+  "file_bytes": 1677401,
+  "pages": 14
+ },
+ {
+  "document_id": "d032674b-e938-43dd-a21f-f4b79dcab42f",
+  "version_id": "30cf5af7-1f65-4e57-afa7-bc2485c828e7",
+  "title": "수강신청 안내",
+  "extractor": "pymupdf",
+  "extracted_chars": 6232,
+  "file_sha256_16": "2e548632703ae59d",
+  "verification_status": "approved",
+  "file_bytes": 185877,
+  "pages": 5
+ },
+ {
+  "document_id": "ae1cbab7-4248-4536-b725-847c7a61cd64",
+  "version_id": "c0a3b255-a553-4bcc-994e-b0ba68513873",
+  "title": "수강신청 주의사항",
+  "extractor": "pymupdf",
+  "extracted_chars": 1864,
+  "file_sha256_16": "60e462b614f67d97",
+  "verification_status": "approved",
+  "file_bytes": 580959,
+  "pages": 2
+ },
+ {
+  "document_id": "96b0fee4-18e9-4ea2-adb5-db654c9ac238",
+  "version_id": "d5e39775-7b22-4801-b046-06d7ae5d695f",
+  "title": "외국인학생취업관련 정보",
+  "extractor": "pymupdf",
+  "extracted_chars": 5763,
+  "file_sha256_16": "4080dcc3fffd2fee",
+  "verification_status": "approved",
+  "file_bytes": 1501669,
+  "pages": 6
+ },
+ {
+  "document_id": "d60bc363-0aae-44e5-b0c3-df8c61ad6f66",
+  "version_id": "612108fb-e5fa-4d52-be8c-0d6cf440f426",
+  "title": "한국 유학생 생활 가이드북",
+  "extractor": "pymupdf",
+  "extracted_chars": 85568,
+  "file_sha256_16": "8f892bb8dcb08f13",
+  "verification_status": "approved",
+  "file_bytes": 9172193,
+  "pages": 94
+ },
+ {
+  "document_id": "(guidebook original)",
+  "version_id": "",
+  "title": "한국 유학생 생활 가이드북 (guideBook_ko.pdf)",
+  "extractor": "",
+  "extracted_chars": null,
+  "file_sha256_16": "8f892bb8dcb08f13",
+  "verification_status": "approved",
+  "file_bytes": 9172193,
+  "pages": 94
+ }
+]

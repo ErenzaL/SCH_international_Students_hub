@@ -1,0 +1,53 @@
+# Automatic monitoring browser journey (scripts/e2e_full.mjs, ONLY=monitor)
+# commit a80ebfb, branch feature/agent-source-monitoring, 2026-11-28T14:13Z
+# local stack: scratch PostgreSQL + PostgREST (migrations 0001-0020), API with its worker (scripts/dev_stack.py --synthetic-web --schedules),
+# Next.js production build, Chromium. Official websites = scripts/synthetic_web.py (synthetic copies; nothing left this computer).
+# The workflow script is the run: block of .github/workflows/agent-monitoring.yml, pointed at the local API (POLL_SECONDS=5).
+
+== monitor
+PASS  the hook needs its secret  
+PASS  official sources configured for all seven desks  
+PASS  the dashboard lists the seven monitoring desks, all off  
+PASS  each desk is planned at its own Korea-time slot, 10 minutes apart  
+PASS  nothing runs before its slot  
+PASS  the dashboard shows the running check  
+PASS  the workflow script ends by itself when the last desk is done  
+PASS  the workflow log shows counts only  
+PASS  seven scheduled checks, one per desk, despite three simultaneous calls  
+PASS  all of them completed  
+PASS  they were queued in their Korea-time order  
+PASS  each desk's next check is tomorrow at its own slot  
+PASS  late runs are recorded (the slots were 10-130 minutes ago)  
+PASS  new official notices wait for review  
+PASS  unavailable sources are reported, not hidden  
+      Robo: 5 new, 5 waiting, 0 failing
+      Leo: 3 new, 3 waiting, 1 failing
+      Daniel: 4 new, 4 waiting, 0 failing
+      Mia: 1 new, 1 waiting, 1 failing
+      Yuna: 5 new, 5 waiting, 1 failing
+      Joon: 3 new, 3 waiting, 0 failing
+      Seo: 3 new, 3 waiting, 0 failing
+PASS  administrators were notified  
+PASS  nothing became public on its own  
+PASS  students see no unreviewed discovery  
+PASS  students cannot reach the monitoring controls  
+PASS  Robo's Sources tab shows its automatic monitoring  
+PASS  with the emergency stop on, the hook queues nothing  
+PASS  after resuming, Robo's due check runs  
+PASS  a source checked an hour ago is not fetched again  
+PASS  a further check is queued  
+PASS  the check is running (1 of 3 sources done)  
+PASS  the API comes back on the same database  
+PASS  the interrupted check is still marked running (no heartbeat since)  
+PASS  the new process re-queues it and finishes it (attempt 2)  
+PASS  no notice was stored twice  
+PASS  no page errors, no missing texts, no hydration errors  
+30/30 passed
+
+## agent-monitoring.yml run (its whole output)
+14:12Z {"enabled":true,"stopped":false,"queued":2,"postponed":0,"active":6,"next_due_in_minutes":347}
+14:12Z {"enabled":true,"stopped":false,"queued":0,"postponed":0,"active":7,"next_due_in_minutes":347}
+14:12Z {"enabled":true,"stopped":false,"queued":0,"postponed":0,"active":5,"next_due_in_minutes":347}
+14:12Z {"enabled":true,"stopped":false,"queued":0,"postponed":0,"active":3,"next_due_in_minutes":347}
+14:12Z {"enabled":true,"stopped":false,"queued":0,"postponed":0,"active":0,"next_due_in_minutes":347}
+Done for today: the next check is in 347 minute(s).

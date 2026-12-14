@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --secondary: #e0e7ff;
+  --secondary-foreground: #1e3a8a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #0d9488;
+  --border: #e2e8f0;
+  --ring: #3b5bdb;
+  --destructive: #b91c1c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* AI Support Office characters: breathing while idle, a light waddle while walking (transform only, GPU friendly) */
+@keyframes office-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes office-walk {
+  0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+  50% { transform: translateY(-5px) rotate(2.5deg); }
+}
+@keyframes office-pop {
+  from { opacity: 0; translate: 0 6px; scale: 0.96; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.office-bob {
+  transform-origin: 50% 100%;
+  animation: office-breathe 3.4s ease-in-out infinite;
+}
+.office-actor[data-phase="walk"] .office-bob {
+  animation: office-walk 0.52s ease-in-out infinite;
+}
+/* an agent whose backend task is running works at its desk: a quick, small "typing" nod (state from the API only) */
+@keyframes office-work {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-1.5px) rotate(-1deg); }
+  60% { transform: translateY(0.5px) rotate(1deg); }
+}
+.office-actor[data-state="working"] .office-bob {
+  animation: office-work 0.8s ease-in-out infinite;
+}
+.office-actor {
+  will-change: transform;
+}
+.office-pop {
+  animation: office-pop 0.22s ease-out both;
+}
+/* the AI assistant's introduction bubble next to the chat button */
+.chat-nudge {
+  animation: office-pop 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .office-bob, .office-pop, .chat-nudge {
+    animation: none !important;
+  }
+}

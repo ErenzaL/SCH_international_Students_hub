@@ -1,0 +1,48 @@
+# LLMfinal submission: never commit secrets, local data caches, builds or environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/.eval-cache/
+backend/.model-cache/
+.model-cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Research workspace (regenerable)
+research/.venv/
+research/.venv-rerank/
+research/notebooks/_executed/
+research/fonts/*.ttf
+research/models/
+research/data/raw_private/
+research/data/experiments/chunking/*/corpus.json
+# variants C0-C3 are committed: they were rebuilt from the original guidebook PDF and match the recorded SHA-256
+!research/data/experiments/chunking/C[0-3]_*/corpus.json
+research/data/results/**/candidates_*.jsonl
+research/data/experiments/reliability/*/traces.jsonl
+
+# Supabase CLI state
+supabase/.temp/
+
+# OS / editors / logs
+.DS_Store
+.vscode/
+.idea/
+*.log
+# end-to-end test evidence logs (tracked in the main project too)
+!docs/final-release/evidence/*.log

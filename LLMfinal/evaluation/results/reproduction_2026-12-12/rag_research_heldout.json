@@ -1,0 +1,5126 @@
+{
+ "set": "heldout",
+ "dataset_version": "retrieval-heldout-0.2",
+ "provenance": "Questions, translations and labels drafted by an AI assistant (Claude) from document headings and text, after all retrieval tuning was finished. Labels were checked automatically: each scenario's evidence_terms occur in its primary document. NOT reviewed by a human; to be promoted to retrieval-reviewed-1.0 through research/data/review/label_review_worksheet.csv.",
+ "questions": 100,
+ "languages": {
+  "en": 20,
+  "id": 20,
+  "ko": 20,
+  "vi": 20,
+  "zh-CN": 20
+ },
+ "at": "2026-12-12T14:43:39+00:00",
+ "git_commit": "db516a4",
+ "index": {
+  "index_seconds": 43.4,
+  "documents": 27,
+  "chunks": 749,
+  "embedded_chunks": 749,
+  "embedding_model": "intfloat/multilingual-e5-small#qint8",
+  "chunk_target_tokens": 320,
+  "chunk_max_tokens": 420,
+  "chunk_overlap_tokens": 48
+ },
+ "top_k_chunks": 10,
+ "settings": {
+  "retrieval_min_similarity": 0.8,
+  "vector_weight": 1.0,
+  "keyword_weight": 0.35,
+  "bridge_weight": 0.75,
+  "candidate_pool": 30,
+  "max_chunks_per_document": 3
+ },
+ "bootstrap": {
+  "resamples": 5000,
+  "seed": 7,
+  "method": "percentile, over questions"
+ },
+ "latency_note": "in-process (school server CPU, in-memory store): NOT the hosted latency",
+ "results": {
+  "vector": {
+   "overall": {
+    "n": 100,
+    "recall@1": 0.51,
+    "recall@1_ci95": [
+     0.42,
+     0.61
+    ],
+    "recall@3": 0.77,
+    "recall@3_ci95": [
+     0.68,
+     0.85
+    ],
+    "recall@5": 0.81,
+    "recall@5_ci95": [
+     0.73,
+     0.88
+    ],
+    "recall@10": 0.81,
+    "recall@10_ci95": [
+     0.73,
+     0.88
+    ],
+    "mrr@10": 0.629,
+    "mrr@10_ci95": [
+     0.548,
+     0.707
+    ],
+    "ndcg@5": 0.615,
+    "ndcg@5_ci95": [
+     0.541,
+     0.689
+    ],
+    "ndcg@10": 0.615,
+    "ndcg@10_ci95": [
+     0.542,
+     0.688
+    ],
+    "p@5": 0.21,
+    "p@5_ci95": [
+     0.182,
+     0.24
+    ],
+    "top1_primary": 0.45,
+    "top1_primary_ci95": [
+     0.35,
+     0.55
+    ]
+   },
+   "per_language": {
+    "ko": {
+     "n": 20,
+     "recall@1": 0.2,
+     "recall@1_ci95": [
+      0.05,
+      0.4
+     ],
+     "recall@3": 0.45,
+     "recall@3_ci95": [
+      0.25,
+      0.65
+     ],
+     "recall@5": 0.45,
+     "recall@5_ci95": [
+      0.25,
+      0.65
+     ],
+     "recall@10": 0.45,
+     "recall@10_ci95": [
+      0.25,
+      0.65
+     ],
+     "mrr@10": 0.308,
+     "mrr@10_ci95": [
+      0.142,
+      0.492
+     ],
+     "ndcg@5": 0.303,
+     "ndcg@5_ci95": [
+      0.144,
+      0.476
+     ],
+     "ndcg@10": 0.303,
+     "ndcg@10_ci95": [
+      0.143,
+      0.473
+     ],
+     "p@5": 0.1,
+     "p@5_ci95": [
+      0.05,
+      0.15
+     ],
+     "top1_primary": 0.2,
+     "top1_primary_ci95": [
+      0.05,
+      0.4
+     ]
+    },
+    "en": {
+     "n": 20,
+     "recall@1": 0.75,
+     "recall@1_ci95": [
+      0.55,
+      0.95
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@5": 0.85,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.85,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.787,
+     "mrr@10_ci95": [
+      0.613,
+      0.95
+     ],
+     "ndcg@5": 0.737,
+     "ndcg@5_ci95": [
+      0.571,
+      0.882
+     ],
+     "ndcg@10": 0.737,
+     "ndcg@10_ci95": [
+      0.573,
+      0.885
+     ],
+     "p@5": 0.25,
+     "p@5_ci95": [
+      0.18,
+      0.33
+     ],
+     "top1_primary": 0.65,
+     "top1_primary_ci95": [
+      0.45,
+      0.85
+     ]
+    },
+    "id": {
+     "n": 20,
+     "recall@1": 0.7,
+     "recall@1_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.793,
+     "mrr@10_ci95": [
+      0.64,
+      0.933
+     ],
+     "ndcg@5": 0.767,
+     "ndcg@5_ci95": [
+      0.635,
+      0.883
+     ],
+     "ndcg@10": 0.767,
+     "ndcg@10_ci95": [
+      0.631,
+      0.883
+     ],
+     "p@5": 0.27,
+     "p@5_ci95": [
+      0.21,
+      0.34
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.4,
+      0.8
+     ]
+    },
+    "vi": {
+     "n": 20,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.2,
+      0.6
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.593,
+     "mrr@10_ci95": [
+      0.437,
+      0.752
+     ],
+     "ndcg@5": 0.623,
+     "ndcg@5_ci95": [
+      0.476,
+      0.766
+     ],
+     "ndcg@10": 0.623,
+     "ndcg@10_ci95": [
+      0.472,
+      0.769
+     ],
+     "p@5": 0.22,
+     "p@5_ci95": [
+      0.17,
+      0.28
+     ],
+     "top1_primary": 0.35,
+     "top1_primary_ci95": [
+      0.15,
+      0.55
+     ]
+    },
+    "zh-CN": {
+     "n": 20,
+     "recall@1": 0.5,
+     "recall@1_ci95": [
+      0.25,
+      0.7
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.662,
+     "mrr@10_ci95": [
+      0.496,
+      0.825
+     ],
+     "ndcg@5": 0.643,
+     "ndcg@5_ci95": [
+      0.493,
+      0.784
+     ],
+     "ndcg@10": 0.643,
+     "ndcg@10_ci95": [
+      0.492,
+      0.789
+     ],
+     "p@5": 0.21,
+     "p@5_ci95": [
+      0.17,
+      0.25
+     ],
+     "top1_primary": 0.45,
+     "top1_primary_ci95": [
+      0.25,
+      0.65
+     ]
+    }
+   },
+   "per_topic": {
+    "academic-procedures": {
+     "n": 15,
+     "recall@1": 0.467,
+     "recall@1_ci95": [
+      0.2,
+      0.733
+     ],
+     "recall@3": 0.667,
+     "recall@3_ci95": [
+      0.4,
+      0.867
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.6,
+      1.0
+     ],
+     "mrr@10": 0.586,
+     "mrr@10_ci95": [
+      0.38,
+      0.789
+     ],
+     "ndcg@5": 0.639,
+     "ndcg@5_ci95": [
+      0.439,
+      0.833
+     ],
+     "ndcg@10": 0.639,
+     "ndcg@10_ci95": [
+      0.44,
+      0.83
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.12,
+      0.2
+     ],
+     "top1_primary": 0.467,
+     "top1_primary_ci95": [
+      0.2,
+      0.733
+     ]
+    },
+    "daily-living": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.8,
+     "mrr@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "ndcg@5": 0.8,
+     "ndcg@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "ndcg@10": 0.8,
+     "ndcg@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "dormitory": {
+     "n": 5,
+     "recall@1": 0.0,
+     "recall@1_ci95": [
+      0.0,
+      0.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.333,
+     "mrr@10_ci95": [
+      0.167,
+      0.467
+     ],
+     "ndcg@5": 0.452,
+     "ndcg@5_ci95": [
+      0.226,
+      0.605
+     ],
+     "ndcg@10": 0.452,
+     "ndcg@10_ci95": [
+      0.226,
+      0.605
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.0,
+     "top1_primary_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "health-insurance": {
+     "n": 10,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.867,
+     "mrr@10_ci95": [
+      0.667,
+      1.0
+     ],
+     "ndcg@5": 0.785,
+     "ndcg@5_ci95": [
+      0.612,
+      0.933
+     ],
+     "ndcg@10": 0.785,
+     "ndcg@10_ci95": [
+      0.61,
+      0.937
+     ],
+     "p@5": 0.44,
+     "p@5_ci95": [
+      0.36,
+      0.52
+     ],
+     "top1_primary": 0.5,
+     "top1_primary_ci95": [
+      0.2,
+      0.8
+     ]
+    },
+    "housing": {
+     "n": 5,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.0,
+      0.8
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.567,
+     "mrr@10_ci95": [
+      0.233,
+      0.9
+     ],
+     "ndcg@5": 0.476,
+     "ndcg@5_ci95": [
+      0.228,
+      0.704
+     ],
+     "ndcg@10": 0.476,
+     "ndcg@10_ci95": [
+      0.228,
+      0.704
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.0,
+      0.8
+     ]
+    },
+    "part-time-employment": {
+     "n": 10,
+     "recall@1": 0.2,
+     "recall@1_ci95": [
+      0.0,
+      0.5
+     ],
+     "recall@3": 0.6,
+     "recall@3_ci95": [
+      0.3,
+      0.9
+     ],
+     "recall@5": 0.7,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.7,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.392,
+     "mrr@10_ci95": [
+      0.192,
+      0.625
+     ],
+     "ndcg@5": 0.388,
+     "ndcg@5_ci95": [
+      0.202,
+      0.579
+     ],
+     "ndcg@10": 0.388,
+     "ndcg@10_ci95": [
+      0.198,
+      0.583
+     ],
+     "p@5": 0.22,
+     "p@5_ci95": [
+      0.1,
+      0.36
+     ],
+     "top1_primary": 0.0,
+     "top1_primary_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "residence-card": {
+     "n": 20,
+     "recall@1": 0.65,
+     "recall@1_ci95": [
+      0.45,
+      0.85
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.65,
+      1.0
+     ],
+     "recall@5": 0.85,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.85,
+     "recall@10_ci95": [
+      0.65,
+      1.0
+     ],
+     "mrr@10": 0.733,
+     "mrr@10_ci95": [
+      0.55,
+      0.892
+     ],
+     "ndcg@5": 0.701,
+     "ndcg@5_ci95": [
+      0.536,
+      0.849
+     ],
+     "ndcg@10": 0.701,
+     "ndcg@10_ci95": [
+      0.539,
+      0.846
+     ],
+     "p@5": 0.24,
+     "p@5_ci95": [
+      0.18,
+      0.31
+     ],
+     "top1_primary": 0.65,
+     "top1_primary_ci95": [
+      0.45,
+      0.85
+     ]
+    },
+    "topik": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "university-announcements": {
+     "n": 5,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.0,
+      0.8
+     ],
+     "recall@3": 0.6,
+     "recall@3_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@5": 0.6,
+     "recall@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@10": 0.6,
+     "recall@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "mrr@10": 0.5,
+     "mrr@10_ci95": [
+      0.1,
+      0.9
+     ],
+     "ndcg@5": 0.526,
+     "ndcg@5_ci95": [
+      0.126,
+      0.926
+     ],
+     "ndcg@10": 0.526,
+     "ndcg@10_ci95": [
+      0.126,
+      0.926
+     ],
+     "p@5": 0.12,
+     "p@5_ci95": [
+      0.04,
+      0.2
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.0,
+      0.8
+     ]
+    },
+    "visa-immigration": {
+     "n": 20,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.2,
+      0.6
+     ],
+     "recall@3": 0.7,
+     "recall@3_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@5": 0.75,
+     "recall@5_ci95": [
+      0.55,
+      0.9
+     ],
+     "recall@10": 0.75,
+     "recall@10_ci95": [
+      0.55,
+      0.9
+     ],
+     "mrr@10": 0.543,
+     "mrr@10_ci95": [
+      0.36,
+      0.727
+     ],
+     "ndcg@5": 0.492,
+     "ndcg@5_ci95": [
+      0.327,
+      0.666
+     ],
+     "ndcg@10": 0.492,
+     "ndcg@10_ci95": [
+      0.327,
+      0.663
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.12,
+      0.2
+     ],
+     "top1_primary": 0.35,
+     "top1_primary_ci95": [
+      0.15,
+      0.55
+     ]
+    }
+   },
+   "per_difficulty": {
+    "multi-step": {
+     "n": 10,
+     "recall@1": 0.3,
+     "recall@1_ci95": [
+      0.0,
+      0.6
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "mrr@10": 0.533,
+     "mrr@10_ci95": [
+      0.317,
+      0.75
+     ],
+     "ndcg@5": 0.396,
+     "ndcg@5_ci95": [
+      0.216,
+      0.581
+     ],
+     "ndcg@10": 0.396,
+     "ndcg@10_ci95": [
+      0.224,
+      0.576
+     ],
+     "p@5": 0.18,
+     "p@5_ci95": [
+      0.12,
+      0.24
+     ],
+     "top1_primary": 0.2,
+     "top1_primary_ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "procedure": {
+     "n": 10,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.3,
+      0.9
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "mrr@10": 0.683,
+     "mrr@10_ci95": [
+      0.417,
+      0.933
+     ],
+     "ndcg@5": 0.713,
+     "ndcg@5_ci95": [
+      0.45,
+      0.95
+     ],
+     "ndcg@10": 0.713,
+     "ndcg@10_ci95": [
+      0.45,
+      0.95
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.1,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.3,
+      0.9
+     ]
+    },
+    "simple": {
+     "n": 75,
+     "recall@1": 0.56,
+     "recall@1_ci95": [
+      0.453,
+      0.667
+     ],
+     "recall@3": 0.76,
+     "recall@3_ci95": [
+      0.653,
+      0.853
+     ],
+     "recall@5": 0.813,
+     "recall@5_ci95": [
+      0.72,
+      0.893
+     ],
+     "recall@10": 0.813,
+     "recall@10_ci95": [
+      0.72,
+      0.893
+     ],
+     "mrr@10": 0.654,
+     "mrr@10_ci95": [
+      0.56,
+      0.746
+     ],
+     "ndcg@5": 0.641,
+     "ndcg@5_ci95": [
+      0.553,
+      0.73
+     ],
+     "ndcg@10": 0.641,
+     "ndcg@10_ci95": [
+      0.553,
+      0.726
+     ],
+     "p@5": 0.224,
+     "p@5_ci95": [
+      0.189,
+      0.261
+     ],
+     "top1_primary": 0.493,
+     "top1_primary_ci95": [
+      0.387,
+      0.613
+     ]
+    },
+    "time-sensitive": {
+     "n": 5,
+     "recall@1": 0.0,
+     "recall@1_ci95": [
+      0.0,
+      0.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.333,
+     "mrr@10_ci95": [
+      0.167,
+      0.467
+     ],
+     "ndcg@5": 0.452,
+     "ndcg@5_ci95": [
+      0.226,
+      0.605
+     ],
+     "ndcg@10": 0.452,
+     "ndcg@10_ci95": [
+      0.226,
+      0.605
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.0,
+     "top1_primary_ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "coverage": {
+    "relevant_documents": 15,
+    "ranked_first_somewhere": 13,
+    "share": 0.867
+   },
+   "latency_ms": {
+    "p50": 28.4,
+    "p95": 30.1,
+    "max": 31.3
+   },
+   "distinct_documents_in_list": {
+    "median": 4.0,
+    "min": 0
+   },
+   "misses": [
+    {
+     "question_id": "H01-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": 3
+    },
+    {
+     "question_id": "H02-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": 3
+    },
+    {
+     "question_id": "H04-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 5
+    },
+    {
+     "question_id": "H04-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H05-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H06-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H07-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H08-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": null
+    },
+    {
+     "question_id": "H08-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": null
+    },
+    {
+     "question_id": "H08-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H09-en",
+     "language": "en",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H09-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": null
+    },
+    {
+     "question_id": "H09-id",
+     "language": "id",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H09-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H09-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 4
+    },
+    {
+     "question_id": "H10-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": null
+    },
+    {
+     "question_id": "H10-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H10-zh-CN",
+     "language": "zh-CN",
+     "topic": "residence-card",
+     "rank": 3
+    },
+    {
+     "question_id": "H11-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 3
+    },
+    {
+     "question_id": "H11-zh-CN",
+     "language": "zh-CN",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H12-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": null
+    },
+    {
+     "question_id": "H13-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": null
+    },
+    {
+     "question_id": "H14-ko",
+     "language": "ko",
+     "topic": "housing",
+     "rank": null
+    },
+    {
+     "question_id": "H14-vi",
+     "language": "vi",
+     "topic": "housing",
+     "rank": 3
+    },
+    {
+     "question_id": "H14-zh-CN",
+     "language": "zh-CN",
+     "topic": "housing",
+     "rank": 2
+    },
+    {
+     "question_id": "H15-ko",
+     "language": "ko",
+     "topic": "daily-living",
+     "rank": null
+    },
+    {
+     "question_id": "H16-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": 4
+    },
+    {
+     "question_id": "H16-ko",
+     "language": "ko",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H17-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H17-id",
+     "language": "id",
+     "topic": "academic-procedures",
+     "rank": 3
+    },
+    {
+     "question_id": "H17-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H18-ko",
+     "language": "ko",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 5
+    },
+    {
+     "question_id": "H18-zh-CN",
+     "language": "zh-CN",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H19-en",
+     "language": "en",
+     "topic": "dormitory",
+     "rank": null
+    },
+    {
+     "question_id": "H19-ko",
+     "language": "ko",
+     "topic": "dormitory",
+     "rank": 2
+    },
+    {
+     "question_id": "H19-id",
+     "language": "id",
+     "topic": "dormitory",
+     "rank": 2
+    },
+    {
+     "question_id": "H19-vi",
+     "language": "vi",
+     "topic": "dormitory",
+     "rank": 3
+    },
+    {
+     "question_id": "H19-zh-CN",
+     "language": "zh-CN",
+     "topic": "dormitory",
+     "rank": 3
+    },
+    {
+     "question_id": "H20-en",
+     "language": "en",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-id",
+     "language": "id",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-vi",
+     "language": "vi",
+     "topic": "university-announcements",
+     "rank": 2
+    }
+   ]
+  },
+  "hybrid_legacy": {
+   "overall": {
+    "n": 100,
+    "recall@1": 0.51,
+    "recall@1_ci95": [
+     0.41,
+     0.61
+    ],
+    "recall@3": 0.76,
+    "recall@3_ci95": [
+     0.67,
+     0.84
+    ],
+    "recall@5": 0.8,
+    "recall@5_ci95": [
+     0.72,
+     0.87
+    ],
+    "recall@10": 0.8,
+    "recall@10_ci95": [
+     0.72,
+     0.88
+    ],
+    "mrr@10": 0.631,
+    "mrr@10_ci95": [
+     0.551,
+     0.709
+    ],
+    "ndcg@5": 0.619,
+    "ndcg@5_ci95": [
+     0.545,
+     0.695
+    ],
+    "ndcg@10": 0.619,
+    "ndcg@10_ci95": [
+     0.544,
+     0.695
+    ],
+    "p@5": 0.218,
+    "p@5_ci95": [
+     0.188,
+     0.248
+    ],
+    "top1_primary": 0.42,
+    "top1_primary_ci95": [
+     0.32,
+     0.52
+    ]
+   },
+   "per_language": {
+    "ko": {
+     "n": 20,
+     "recall@1": 0.25,
+     "recall@1_ci95": [
+      0.1,
+      0.45
+     ],
+     "recall@3": 0.35,
+     "recall@3_ci95": [
+      0.15,
+      0.55
+     ],
+     "recall@5": 0.45,
+     "recall@5_ci95": [
+      0.25,
+      0.65
+     ],
+     "recall@10": 0.45,
+     "recall@10_ci95": [
+      0.25,
+      0.65
+     ],
+     "mrr@10": 0.325,
+     "mrr@10_ci95": [
+      0.15,
+      0.512
+     ],
+     "ndcg@5": 0.317,
+     "ndcg@5_ci95": [
+      0.14,
+      0.512
+     ],
+     "ndcg@10": 0.317,
+     "ndcg@10_ci95": [
+      0.139,
+      0.507
+     ],
+     "p@5": 0.09,
+     "p@5_ci95": [
+      0.05,
+      0.13
+     ],
+     "top1_primary": 0.25,
+     "top1_primary_ci95": [
+      0.05,
+      0.45
+     ]
+    },
+    "en": {
+     "n": 20,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.4,
+      0.8
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.6,
+      0.95
+     ],
+     "mrr@10": 0.692,
+     "mrr@10_ci95": [
+      0.5,
+      0.867
+     ],
+     "ndcg@5": 0.678,
+     "ndcg@5_ci95": [
+      0.507,
+      0.837
+     ],
+     "ndcg@10": 0.678,
+     "ndcg@10_ci95": [
+      0.506,
+      0.829
+     ],
+     "p@5": 0.25,
+     "p@5_ci95": [
+      0.17,
+      0.33
+     ],
+     "top1_primary": 0.45,
+     "top1_primary_ci95": [
+      0.25,
+      0.65
+     ]
+    },
+    "id": {
+     "n": 20,
+     "recall@1": 0.7,
+     "recall@1_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.792,
+     "mrr@10_ci95": [
+      0.625,
+      0.925
+     ],
+     "ndcg@5": 0.764,
+     "ndcg@5_ci95": [
+      0.617,
+      0.899
+     ],
+     "ndcg@10": 0.764,
+     "ndcg@10_ci95": [
+      0.606,
+      0.898
+     ],
+     "p@5": 0.27,
+     "p@5_ci95": [
+      0.2,
+      0.34
+     ],
+     "top1_primary": 0.55,
+     "top1_primary_ci95": [
+      0.35,
+      0.75
+     ]
+    },
+    "vi": {
+     "n": 20,
+     "recall@1": 0.5,
+     "recall@1_ci95": [
+      0.3,
+      0.7
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.685,
+     "mrr@10_ci95": [
+      0.528,
+      0.825
+     ],
+     "ndcg@5": 0.684,
+     "ndcg@5_ci95": [
+      0.548,
+      0.816
+     ],
+     "ndcg@10": 0.684,
+     "ndcg@10_ci95": [
+      0.541,
+      0.81
+     ],
+     "p@5": 0.26,
+     "p@5_ci95": [
+      0.21,
+      0.32
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.2,
+      0.6
+     ]
+    },
+    "zh-CN": {
+     "n": 20,
+     "recall@1": 0.5,
+     "recall@1_ci95": [
+      0.25,
+      0.7
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.662,
+     "mrr@10_ci95": [
+      0.496,
+      0.825
+     ],
+     "ndcg@5": 0.653,
+     "ndcg@5_ci95": [
+      0.499,
+      0.79
+     ],
+     "ndcg@10": 0.653,
+     "ndcg@10_ci95": [
+      0.501,
+      0.794
+     ],
+     "p@5": 0.22,
+     "p@5_ci95": [
+      0.17,
+      0.27
+     ],
+     "top1_primary": 0.45,
+     "top1_primary_ci95": [
+      0.25,
+      0.65
+     ]
+    }
+   },
+   "per_topic": {
+    "academic-procedures": {
+     "n": 15,
+     "recall@1": 0.533,
+     "recall@1_ci95": [
+      0.267,
+      0.8
+     ],
+     "recall@3": 0.667,
+     "recall@3_ci95": [
+      0.4,
+      0.867
+     ],
+     "recall@5": 0.733,
+     "recall@5_ci95": [
+      0.467,
+      0.933
+     ],
+     "recall@10": 0.733,
+     "recall@10_ci95": [
+      0.533,
+      0.933
+     ],
+     "mrr@10": 0.613,
+     "mrr@10_ci95": [
+      0.393,
+      0.833
+     ],
+     "ndcg@5": 0.643,
+     "ndcg@5_ci95": [
+      0.419,
+      0.852
+     ],
+     "ndcg@10": 0.643,
+     "ndcg@10_ci95": [
+      0.419,
+      0.843
+     ],
+     "p@5": 0.147,
+     "p@5_ci95": [
+      0.093,
+      0.187
+     ],
+     "top1_primary": 0.533,
+     "top1_primary_ci95": [
+      0.267,
+      0.8
+     ]
+    },
+    "daily-living": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.8,
+     "mrr@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "ndcg@5": 0.8,
+     "ndcg@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "ndcg@10": 0.8,
+     "ndcg@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "dormitory": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.667,
+     "mrr@10_ci95": [
+      0.267,
+      1.0
+     ],
+     "ndcg@5": 0.7,
+     "ndcg@5_ci95": [
+      0.3,
+      1.0
+     ],
+     "ndcg@10": 0.7,
+     "ndcg@10_ci95": [
+      0.3,
+      1.0
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    },
+    "health-insurance": {
+     "n": 10,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.825,
+     "mrr@10_ci95": [
+      0.575,
+      1.0
+     ],
+     "ndcg@5": 0.689,
+     "ndcg@5_ci95": [
+      0.472,
+      0.876
+     ],
+     "ndcg@10": 0.689,
+     "ndcg@10_ci95": [
+      0.467,
+      0.877
+     ],
+     "p@5": 0.4,
+     "p@5_ci95": [
+      0.28,
+      0.5
+     ],
+     "top1_primary": 0.2,
+     "top1_primary_ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "housing": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.7,
+     "mrr@10_ci95": [
+      0.3,
+      1.0
+     ],
+     "ndcg@5": 0.653,
+     "ndcg@5_ci95": [
+      0.288,
+      0.941
+     ],
+     "ndcg@10": 0.653,
+     "ndcg@10_ci95": [
+      0.296,
+      0.939
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.12,
+      0.4
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.0,
+      0.8
+     ]
+    },
+    "part-time-employment": {
+     "n": 10,
+     "recall@1": 0.3,
+     "recall@1_ci95": [
+      0.0,
+      0.6
+     ],
+     "recall@3": 0.7,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "mrr@10": 0.492,
+     "mrr@10_ci95": [
+      0.275,
+      0.733
+     ],
+     "ndcg@5": 0.445,
+     "ndcg@5_ci95": [
+      0.24,
+      0.658
+     ],
+     "ndcg@10": 0.445,
+     "ndcg@10_ci95": [
+      0.241,
+      0.658
+     ],
+     "p@5": 0.24,
+     "p@5_ci95": [
+      0.12,
+      0.38
+     ],
+     "top1_primary": 0.1,
+     "top1_primary_ci95": [
+      0.0,
+      0.3
+     ]
+    },
+    "residence-card": {
+     "n": 20,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.4,
+      0.8
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.65,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.729,
+     "mrr@10_ci95": [
+      0.562,
+      0.879
+     ],
+     "ndcg@5": 0.706,
+     "ndcg@5_ci95": [
+      0.563,
+      0.844
+     ],
+     "ndcg@10": 0.706,
+     "ndcg@10_ci95": [
+      0.56,
+      0.835
+     ],
+     "p@5": 0.25,
+     "p@5_ci95": [
+      0.2,
+      0.3
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.4,
+      0.8
+     ]
+    },
+    "topik": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "university-announcements": {
+     "n": 5,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.0,
+      0.8
+     ],
+     "recall@3": 0.6,
+     "recall@3_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@5": 0.6,
+     "recall@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@10": 0.6,
+     "recall@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "mrr@10": 0.467,
+     "mrr@10_ci95": [
+      0.067,
+      0.867
+     ],
+     "ndcg@5": 0.5,
+     "ndcg@5_ci95": [
+      0.1,
+      0.9
+     ],
+     "ndcg@10": 0.5,
+     "ndcg@10_ci95": [
+      0.1,
+      0.9
+     ],
+     "p@5": 0.12,
+     "p@5_ci95": [
+      0.04,
+      0.2
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.0,
+      0.8
+     ]
+    },
+    "visa-immigration": {
+     "n": 20,
+     "recall@1": 0.15,
+     "recall@1_ci95": [
+      0.0,
+      0.3
+     ],
+     "recall@3": 0.7,
+     "recall@3_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@5": 0.7,
+     "recall@5_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@10": 0.7,
+     "recall@10_ci95": [
+      0.5,
+      0.9
+     ],
+     "mrr@10": 0.4,
+     "mrr@10_ci95": [
+      0.258,
+      0.55
+     ],
+     "ndcg@5": 0.428,
+     "ndcg@5_ci95": [
+      0.28,
+      0.584
+     ],
+     "ndcg@10": 0.428,
+     "ndcg@10_ci95": [
+      0.279,
+      0.578
+     ],
+     "p@5": 0.18,
+     "p@5_ci95": [
+      0.12,
+      0.24
+     ],
+     "top1_primary": 0.15,
+     "top1_primary_ci95": [
+      0.0,
+      0.3
+     ]
+    }
+   },
+   "per_difficulty": {
+    "multi-step": {
+     "n": 10,
+     "recall@1": 0.1,
+     "recall@1_ci95": [
+      0.0,
+      0.3
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "mrr@10": 0.433,
+     "mrr@10_ci95": [
+      0.267,
+      0.6
+     ],
+     "ndcg@5": 0.43,
+     "ndcg@5_ci95": [
+      0.244,
+      0.615
+     ],
+     "ndcg@10": 0.43,
+     "ndcg@10_ci95": [
+      0.244,
+      0.615
+     ],
+     "p@5": 0.24,
+     "p@5_ci95": [
+      0.14,
+      0.32
+     ],
+     "top1_primary": 0.1,
+     "top1_primary_ci95": [
+      0.0,
+      0.3
+     ]
+    },
+    "procedure": {
+     "n": 10,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "mrr@10": 0.8,
+     "mrr@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "ndcg@5": 0.8,
+     "ndcg@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "ndcg@10": 0.8,
+     "ndcg@10_ci95": [
+      0.5,
+      1.0
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.1,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "simple": {
+     "n": 75,
+     "recall@1": 0.52,
+     "recall@1_ci95": [
+      0.413,
+      0.627
+     ],
+     "recall@3": 0.747,
+     "recall@3_ci95": [
+      0.64,
+      0.84
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.707,
+      0.893
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.707,
+      0.88
+     ],
+     "mrr@10": 0.633,
+     "mrr@10_ci95": [
+      0.541,
+      0.724
+     ],
+     "ndcg@5": 0.615,
+     "ndcg@5_ci95": [
+      0.529,
+      0.701
+     ],
+     "ndcg@10": 0.615,
+     "ndcg@10_ci95": [
+      0.525,
+      0.701
+     ],
+     "p@5": 0.227,
+     "p@5_ci95": [
+      0.189,
+      0.264
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.293,
+      0.507
+     ]
+    },
+    "time-sensitive": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.667,
+     "mrr@10_ci95": [
+      0.267,
+      1.0
+     ],
+     "ndcg@5": 0.7,
+     "ndcg@5_ci95": [
+      0.3,
+      1.0
+     ],
+     "ndcg@10": 0.7,
+     "ndcg@10_ci95": [
+      0.3,
+      1.0
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.08,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    }
+   },
+   "coverage": {
+    "relevant_documents": 15,
+    "ranked_first_somewhere": 13,
+    "share": 0.867
+   },
+   "latency_ms": {
+    "p50": 34.5,
+    "p95": 48.1,
+    "max": 104.0
+   },
+   "distinct_documents_in_list": {
+    "median": 4.0,
+    "min": 1
+   },
+   "misses": [
+    {
+     "question_id": "H01-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": 4
+    },
+    {
+     "question_id": "H02-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": null
+    },
+    {
+     "question_id": "H04-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H04-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H05-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H06-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H07-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H07-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H07-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H08-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": null
+    },
+    {
+     "question_id": "H08-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H08-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H09-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": null
+    },
+    {
+     "question_id": "H09-id",
+     "language": "id",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H09-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H09-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 4
+    },
+    {
+     "question_id": "H10-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": null
+    },
+    {
+     "question_id": "H10-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H10-zh-CN",
+     "language": "zh-CN",
+     "topic": "residence-card",
+     "rank": 3
+    },
+    {
+     "question_id": "H11-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H11-id",
+     "language": "id",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H11-zh-CN",
+     "language": "zh-CN",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H12-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 4
+    },
+    {
+     "question_id": "H13-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": null
+    },
+    {
+     "question_id": "H14-ko",
+     "language": "ko",
+     "topic": "housing",
+     "rank": null
+    },
+    {
+     "question_id": "H14-zh-CN",
+     "language": "zh-CN",
+     "topic": "housing",
+     "rank": 2
+    },
+    {
+     "question_id": "H15-ko",
+     "language": "ko",
+     "topic": "daily-living",
+     "rank": null
+    },
+    {
+     "question_id": "H16-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H16-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H17-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H18-ko",
+     "language": "ko",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 5
+    },
+    {
+     "question_id": "H18-zh-CN",
+     "language": "zh-CN",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H19-en",
+     "language": "en",
+     "topic": "dormitory",
+     "rank": null
+    },
+    {
+     "question_id": "H19-zh-CN",
+     "language": "zh-CN",
+     "topic": "dormitory",
+     "rank": 3
+    },
+    {
+     "question_id": "H20-en",
+     "language": "en",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-id",
+     "language": "id",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-vi",
+     "language": "vi",
+     "topic": "university-announcements",
+     "rank": 3
+    }
+   ]
+  },
+  "hybrid_nobridge": {
+   "overall": {
+    "n": 100,
+    "recall@1": 0.63,
+    "recall@1_ci95": [
+     0.54,
+     0.72
+    ],
+    "recall@3": 0.82,
+    "recall@3_ci95": [
+     0.74,
+     0.89
+    ],
+    "recall@5": 0.86,
+    "recall@5_ci95": [
+     0.79,
+     0.92
+    ],
+    "recall@10": 0.9,
+    "recall@10_ci95": [
+     0.84,
+     0.95
+    ],
+    "mrr@10": 0.732,
+    "mrr@10_ci95": [
+     0.659,
+     0.805
+    ],
+    "ndcg@5": 0.713,
+    "ndcg@5_ci95": [
+     0.642,
+     0.78
+    ],
+    "ndcg@10": 0.741,
+    "ndcg@10_ci95": [
+     0.677,
+     0.803
+    ],
+    "p@5": 0.24,
+    "p@5_ci95": [
+     0.212,
+     0.27
+    ],
+    "top1_primary": 0.54,
+    "top1_primary_ci95": [
+     0.44,
+     0.63
+    ]
+   },
+   "per_language": {
+    "ko": {
+     "n": 20,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.2,
+      0.6
+     ],
+     "recall@3": 0.55,
+     "recall@3_ci95": [
+      0.35,
+      0.75
+     ],
+     "recall@5": 0.55,
+     "recall@5_ci95": [
+      0.35,
+      0.75
+     ],
+     "recall@10": 0.75,
+     "recall@10_ci95": [
+      0.55,
+      0.9
+     ],
+     "mrr@10": 0.5,
+     "mrr@10_ci95": [
+      0.309,
+      0.69
+     ],
+     "ndcg@5": 0.458,
+     "ndcg@5_ci95": [
+      0.266,
+      0.651
+     ],
+     "ndcg@10": 0.527,
+     "ndcg@10_ci95": [
+      0.352,
+      0.698
+     ],
+     "p@5": 0.14,
+     "p@5_ci95": [
+      0.08,
+      0.21
+     ],
+     "top1_primary": 0.35,
+     "top1_primary_ci95": [
+      0.15,
+      0.55
+     ]
+    },
+    "en": {
+     "n": 20,
+     "recall@1": 0.7,
+     "recall@1_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.75,
+      1.0
+     ],
+     "mrr@10": 0.785,
+     "mrr@10_ci95": [
+      0.62,
+      0.925
+     ],
+     "ndcg@5": 0.797,
+     "ndcg@5_ci95": [
+      0.651,
+      0.926
+     ],
+     "ndcg@10": 0.797,
+     "ndcg@10_ci95": [
+      0.644,
+      0.924
+     ],
+     "p@5": 0.29,
+     "p@5_ci95": [
+      0.22,
+      0.37
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.4,
+      0.8
+     ]
+    },
+    "id": {
+     "n": 20,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.86,
+     "mrr@10_ci95": [
+      0.72,
+      0.975
+     ],
+     "ndcg@5": 0.839,
+     "ndcg@5_ci95": [
+      0.716,
+      0.939
+     ],
+     "ndcg@10": 0.845,
+     "ndcg@10_ci95": [
+      0.716,
+      0.943
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.22,
+      0.34
+     ],
+     "top1_primary": 0.7,
+     "top1_primary_ci95": [
+      0.5,
+      0.9
+     ]
+    },
+    "vi": {
+     "n": 20,
+     "recall@1": 0.5,
+     "recall@1_ci95": [
+      0.3,
+      0.7
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.672,
+     "mrr@10_ci95": [
+      0.517,
+      0.825
+     ],
+     "ndcg@5": 0.693,
+     "ndcg@5_ci95": [
+      0.549,
+      0.827
+     ],
+     "ndcg@10": 0.718,
+     "ndcg@10_ci95": [
+      0.588,
+      0.833
+     ],
+     "p@5": 0.25,
+     "p@5_ci95": [
+      0.2,
+      0.31
+     ],
+     "top1_primary": 0.4,
+     "top1_primary_ci95": [
+      0.2,
+      0.6
+     ]
+    },
+    "zh-CN": {
+     "n": 20,
+     "recall@1": 0.75,
+     "recall@1_ci95": [
+      0.55,
+      0.95
+     ],
+     "recall@3": 0.95,
+     "recall@3_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.842,
+     "mrr@10_ci95": [
+      0.7,
+      0.95
+     ],
+     "ndcg@5": 0.777,
+     "ndcg@5_ci95": [
+      0.64,
+      0.894
+     ],
+     "ndcg@10": 0.819,
+     "ndcg@10_ci95": [
+      0.692,
+      0.917
+     ],
+     "p@5": 0.24,
+     "p@5_ci95": [
+      0.2,
+      0.28
+     ],
+     "top1_primary": 0.65,
+     "top1_primary_ci95": [
+      0.45,
+      0.85
+     ]
+    }
+   },
+   "per_topic": {
+    "academic-procedures": {
+     "n": 15,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.333,
+      0.867
+     ],
+     "recall@3": 0.667,
+     "recall@3_ci95": [
+      0.4,
+      0.867
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.6,
+      1.0
+     ],
+     "mrr@10": 0.66,
+     "mrr@10_ci95": [
+      0.44,
+      0.867
+     ],
+     "ndcg@5": 0.694,
+     "ndcg@5_ci95": [
+      0.479,
+      0.892
+     ],
+     "ndcg@10": 0.694,
+     "ndcg@10_ci95": [
+      0.479,
+      0.892
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.12,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.333,
+      0.867
+     ]
+    },
+    "daily-living": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.9,
+     "mrr@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "ndcg@5": 0.926,
+     "ndcg@5_ci95": [
+      0.779,
+      1.0
+     ],
+     "ndcg@10": 0.926,
+     "ndcg@10_ci95": [
+      0.779,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "dormitory": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "health-insurance": {
+     "n": 10,
+     "recall@1": 0.9,
+     "recall@1_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.95,
+     "mrr@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "ndcg@5": 0.795,
+     "ndcg@5_ci95": [
+      0.696,
+      0.881
+     ],
+     "ndcg@10": 0.83,
+     "ndcg@10_ci95": [
+      0.766,
+      0.89
+     ],
+     "p@5": 0.46,
+     "p@5_ci95": [
+      0.38,
+      0.54
+     ],
+     "top1_primary": 0.1,
+     "top1_primary_ci95": [
+      0.0,
+      0.3
+     ]
+    },
+    "housing": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.667,
+     "mrr@10_ci95": [
+      0.267,
+      1.0
+     ],
+     "ndcg@5": 0.58,
+     "ndcg@5_ci95": [
+      0.276,
+      0.856
+     ],
+     "ndcg@10": 0.631,
+     "ndcg@10_ci95": [
+      0.301,
+      0.907
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.08,
+      0.32
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    },
+    "part-time-employment": {
+     "n": 10,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.1,
+      0.7
+     ],
+     "recall@3": 0.7,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.587,
+     "mrr@10_ci95": [
+      0.374,
+      0.814
+     ],
+     "ndcg@5": 0.599,
+     "ndcg@5_ci95": [
+      0.369,
+      0.817
+     ],
+     "ndcg@10": 0.683,
+     "ndcg@10_ci95": [
+      0.522,
+      0.842
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.16,
+      0.42
+     ],
+     "top1_primary": 0.3,
+     "top1_primary_ci95": [
+      0.0,
+      0.6
+     ]
+    },
+    "residence-card": {
+     "n": 20,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.852,
+     "mrr@10_ci95": [
+      0.704,
+      0.975
+     ],
+     "ndcg@5": 0.807,
+     "ndcg@5_ci95": [
+      0.659,
+      0.929
+     ],
+     "ndcg@10": 0.844,
+     "ndcg@10_ci95": [
+      0.735,
+      0.94
+     ],
+     "p@5": 0.27,
+     "p@5_ci95": [
+      0.21,
+      0.33
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.6,
+      0.95
+     ]
+    },
+    "topik": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.9,
+     "mrr@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "ndcg@5": 0.926,
+     "ndcg@5_ci95": [
+      0.779,
+      1.0
+     ],
+     "ndcg@10": 0.926,
+     "ndcg@10_ci95": [
+      0.779,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "university-announcements": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.6,
+     "recall@3_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@5": 0.6,
+     "recall@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@10": 0.6,
+     "recall@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "mrr@10": 0.6,
+     "mrr@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "ndcg@5": 0.6,
+     "ndcg@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "ndcg@10": 0.6,
+     "ndcg@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "p@5": 0.12,
+     "p@5_ci95": [
+      0.04,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    },
+    "visa-immigration": {
+     "n": 20,
+     "recall@1": 0.3,
+     "recall@1_ci95": [
+      0.1,
+      0.5
+     ],
+     "recall@3": 0.75,
+     "recall@3_ci95": [
+      0.55,
+      0.9
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.6,
+      0.95
+     ],
+     "mrr@10": 0.527,
+     "mrr@10_ci95": [
+      0.367,
+      0.685
+     ],
+     "ndcg@5": 0.532,
+     "ndcg@5_ci95": [
+      0.377,
+      0.687
+     ],
+     "ndcg@10": 0.563,
+     "ndcg@10_ci95": [
+      0.413,
+      0.708
+     ],
+     "p@5": 0.21,
+     "p@5_ci95": [
+      0.15,
+      0.27
+     ],
+     "top1_primary": 0.3,
+     "top1_primary_ci95": [
+      0.1,
+      0.5
+     ]
+    }
+   },
+   "per_difficulty": {
+    "multi-step": {
+     "n": 10,
+     "recall@1": 0.2,
+     "recall@1_ci95": [
+      0.0,
+      0.5
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.533,
+     "mrr@10_ci95": [
+      0.367,
+      0.7
+     ],
+     "ndcg@5": 0.499,
+     "ndcg@5_ci95": [
+      0.327,
+      0.658
+     ],
+     "ndcg@10": 0.562,
+     "ndcg@10_ci95": [
+      0.399,
+      0.705
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.2,
+      0.36
+     ],
+     "top1_primary": 0.2,
+     "top1_primary_ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "procedure": {
+     "n": 10,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.85,
+     "mrr@10_ci95": [
+      0.65,
+      1.0
+     ],
+     "ndcg@5": 0.863,
+     "ndcg@5_ci95": [
+      0.626,
+      1.0
+     ],
+     "ndcg@10": 0.863,
+     "ndcg@10_ci95": [
+      0.652,
+      1.0
+     ],
+     "p@5": 0.18,
+     "p@5_ci95": [
+      0.14,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "simple": {
+     "n": 75,
+     "recall@1": 0.64,
+     "recall@1_ci95": [
+      0.533,
+      0.747
+     ],
+     "recall@3": 0.787,
+     "recall@3_ci95": [
+      0.693,
+      0.88
+     ],
+     "recall@5": 0.84,
+     "recall@5_ci95": [
+      0.76,
+      0.92
+     ],
+     "recall@10": 0.893,
+     "recall@10_ci95": [
+      0.813,
+      0.96
+     ],
+     "mrr@10": 0.725,
+     "mrr@10_ci95": [
+      0.634,
+      0.811
+     ],
+     "ndcg@5": 0.702,
+     "ndcg@5_ci95": [
+      0.619,
+      0.785
+     ],
+     "ndcg@10": 0.731,
+     "ndcg@10_ci95": [
+      0.652,
+      0.806
+     ],
+     "p@5": 0.245,
+     "p@5_ci95": [
+      0.208,
+      0.285
+     ],
+     "top1_primary": 0.52,
+     "top1_primary_ci95": [
+      0.413,
+      0.627
+     ]
+    },
+    "time-sensitive": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "coverage": {
+    "relevant_documents": 15,
+    "ranked_first_somewhere": 14,
+    "share": 0.933
+   },
+   "latency_ms": {
+    "p50": 128.3,
+    "p95": 171.6,
+    "max": 212.8
+   },
+   "distinct_documents_in_list": {
+    "median": 7.0,
+    "min": 1
+   },
+   "misses": [
+    {
+     "question_id": "H02-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": 2
+    },
+    {
+     "question_id": "H03-vi",
+     "language": "vi",
+     "topic": "topik",
+     "rank": 2
+    },
+    {
+     "question_id": "H04-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H04-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 5
+    },
+    {
+     "question_id": "H04-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H05-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H07-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H08-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": 7
+    },
+    {
+     "question_id": "H08-id",
+     "language": "id",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H08-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": 4
+    },
+    {
+     "question_id": "H08-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H09-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": 7
+    },
+    {
+     "question_id": "H09-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H10-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H11-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 3
+    },
+    {
+     "question_id": "H12-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 10
+    },
+    {
+     "question_id": "H13-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 9
+    },
+    {
+     "question_id": "H14-ko",
+     "language": "ko",
+     "topic": "housing",
+     "rank": null
+    },
+    {
+     "question_id": "H14-vi",
+     "language": "vi",
+     "topic": "housing",
+     "rank": 3
+    },
+    {
+     "question_id": "H15-ko",
+     "language": "ko",
+     "topic": "daily-living",
+     "rank": 2
+    },
+    {
+     "question_id": "H16-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": 5
+    },
+    {
+     "question_id": "H16-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H17-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-ko",
+     "language": "ko",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 5
+    },
+    {
+     "question_id": "H18-zh-CN",
+     "language": "zh-CN",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H20-en",
+     "language": "en",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-id",
+     "language": "id",
+     "topic": "university-announcements",
+     "rank": null
+    }
+   ]
+  },
+  "hybrid": {
+   "overall": {
+    "n": 100,
+    "recall@1": 0.65,
+    "recall@1_ci95": [
+     0.56,
+     0.74
+    ],
+    "recall@3": 0.82,
+    "recall@3_ci95": [
+     0.74,
+     0.89
+    ],
+    "recall@5": 0.86,
+    "recall@5_ci95": [
+     0.79,
+     0.92
+    ],
+    "recall@10": 0.92,
+    "recall@10_ci95": [
+     0.86,
+     0.97
+    ],
+    "mrr@10": 0.743,
+    "mrr@10_ci95": [
+     0.67,
+     0.815
+    ],
+    "ndcg@5": 0.715,
+    "ndcg@5_ci95": [
+     0.643,
+     0.783
+    ],
+    "ndcg@10": 0.75,
+    "ndcg@10_ci95": [
+     0.688,
+     0.81
+    ],
+    "p@5": 0.242,
+    "p@5_ci95": [
+     0.212,
+     0.272
+    ],
+    "top1_primary": 0.54,
+    "top1_primary_ci95": [
+     0.44,
+     0.63
+    ]
+   },
+   "per_language": {
+    "ko": {
+     "n": 20,
+     "recall@1": 0.4,
+     "recall@1_ci95": [
+      0.2,
+      0.6
+     ],
+     "recall@3": 0.55,
+     "recall@3_ci95": [
+      0.35,
+      0.75
+     ],
+     "recall@5": 0.55,
+     "recall@5_ci95": [
+      0.35,
+      0.75
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.6,
+      0.95
+     ],
+     "mrr@10": 0.506,
+     "mrr@10_ci95": [
+      0.316,
+      0.695
+     ],
+     "ndcg@5": 0.464,
+     "ndcg@5_ci95": [
+      0.271,
+      0.66
+     ],
+     "ndcg@10": 0.55,
+     "ndcg@10_ci95": [
+      0.379,
+      0.712
+     ],
+     "p@5": 0.15,
+     "p@5_ci95": [
+      0.08,
+      0.23
+     ],
+     "top1_primary": 0.35,
+     "top1_primary_ci95": [
+      0.15,
+      0.55
+     ]
+    },
+    "en": {
+     "n": 20,
+     "recall@1": 0.7,
+     "recall@1_ci95": [
+      0.5,
+      0.9
+     ],
+     "recall@3": 0.85,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.794,
+     "mrr@10_ci95": [
+      0.637,
+      0.931
+     ],
+     "ndcg@5": 0.783,
+     "ndcg@5_ci95": [
+      0.641,
+      0.91
+     ],
+     "ndcg@10": 0.804,
+     "ndcg@10_ci95": [
+      0.674,
+      0.916
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.21,
+      0.35
+     ],
+     "top1_primary": 0.55,
+     "top1_primary_ci95": [
+      0.35,
+      0.75
+     ]
+    },
+    "id": {
+     "n": 20,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.863,
+     "mrr@10_ci95": [
+      0.725,
+      0.975
+     ],
+     "ndcg@5": 0.843,
+     "ndcg@5_ci95": [
+      0.721,
+      0.942
+     ],
+     "ndcg@10": 0.843,
+     "ndcg@10_ci95": [
+      0.717,
+      0.94
+     ],
+     "p@5": 0.29,
+     "p@5_ci95": [
+      0.22,
+      0.36
+     ],
+     "top1_primary": 0.7,
+     "top1_primary_ci95": [
+      0.5,
+      0.9
+     ]
+    },
+    "vi": {
+     "n": 20,
+     "recall@1": 0.55,
+     "recall@1_ci95": [
+      0.3,
+      0.75
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.702,
+     "mrr@10_ci95": [
+      0.545,
+      0.85
+     ],
+     "ndcg@5": 0.712,
+     "ndcg@5_ci95": [
+      0.565,
+      0.848
+     ],
+     "ndcg@10": 0.742,
+     "ndcg@10_ci95": [
+      0.613,
+      0.86
+     ],
+     "p@5": 0.25,
+     "p@5_ci95": [
+      0.2,
+      0.31
+     ],
+     "top1_primary": 0.45,
+     "top1_primary_ci95": [
+      0.25,
+      0.65
+     ]
+    },
+    "zh-CN": {
+     "n": 20,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.95,
+     "recall@5_ci95": [
+      0.85,
+      1.0
+     ],
+     "recall@10": 0.95,
+     "recall@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "mrr@10": 0.852,
+     "mrr@10_ci95": [
+      0.7,
+      0.975
+     ],
+     "ndcg@5": 0.773,
+     "ndcg@5_ci95": [
+      0.635,
+      0.891
+     ],
+     "ndcg@10": 0.814,
+     "ndcg@10_ci95": [
+      0.686,
+      0.918
+     ],
+     "p@5": 0.24,
+     "p@5_ci95": [
+      0.19,
+      0.29
+     ],
+     "top1_primary": 0.65,
+     "top1_primary_ci95": [
+      0.45,
+      0.85
+     ]
+    }
+   },
+   "per_topic": {
+    "academic-procedures": {
+     "n": 15,
+     "recall@1": 0.667,
+     "recall@1_ci95": [
+      0.4,
+      0.867
+     ],
+     "recall@3": 0.733,
+     "recall@3_ci95": [
+      0.533,
+      0.933
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      1.0
+     ],
+     "recall@10": 0.867,
+     "recall@10_ci95": [
+      0.667,
+      1.0
+     ],
+     "mrr@10": 0.722,
+     "mrr@10_ci95": [
+      0.51,
+      0.908
+     ],
+     "ndcg@5": 0.735,
+     "ndcg@5_ci95": [
+      0.518,
+      0.933
+     ],
+     "ndcg@10": 0.756,
+     "ndcg@10_ci95": [
+      0.557,
+      0.933
+     ],
+     "p@5": 0.16,
+     "p@5_ci95": [
+      0.12,
+      0.2
+     ],
+     "top1_primary": 0.667,
+     "top1_primary_ci95": [
+      0.4,
+      0.867
+     ]
+    },
+    "daily-living": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.9,
+     "mrr@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "ndcg@5": 0.926,
+     "ndcg@5_ci95": [
+      0.779,
+      1.0
+     ],
+     "ndcg@10": 0.926,
+     "ndcg@10_ci95": [
+      0.779,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "dormitory": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    "health-insurance": {
+     "n": 10,
+     "recall@1": 0.9,
+     "recall@1_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.95,
+     "mrr@10_ci95": [
+      0.85,
+      1.0
+     ],
+     "ndcg@5": 0.798,
+     "ndcg@5_ci95": [
+      0.723,
+      0.849
+     ],
+     "ndcg@10": 0.811,
+     "ndcg@10_ci95": [
+      0.761,
+      0.849
+     ],
+     "p@5": 0.48,
+     "p@5_ci95": [
+      0.4,
+      0.56
+     ],
+     "top1_primary": 0.0,
+     "top1_primary_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "housing": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@10": 0.8,
+     "recall@10_ci95": [
+      0.4,
+      1.0
+     ],
+     "mrr@10": 0.667,
+     "mrr@10_ci95": [
+      0.267,
+      1.0
+     ],
+     "ndcg@5": 0.58,
+     "ndcg@5_ci95": [
+      0.276,
+      0.856
+     ],
+     "ndcg@10": 0.631,
+     "ndcg@10_ci95": [
+      0.301,
+      0.907
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.08,
+      0.32
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    },
+    "part-time-employment": {
+     "n": 10,
+     "recall@1": 0.5,
+     "recall@1_ci95": [
+      0.2,
+      0.8
+     ],
+     "recall@3": 0.8,
+     "recall@3_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.646,
+     "mrr@10_ci95": [
+      0.421,
+      0.867
+     ],
+     "ndcg@5": 0.611,
+     "ndcg@5_ci95": [
+      0.383,
+      0.829
+     ],
+     "ndcg@10": 0.706,
+     "ndcg@10_ci95": [
+      0.553,
+      0.858
+     ],
+     "p@5": 0.28,
+     "p@5_ci95": [
+      0.16,
+      0.42
+     ],
+     "top1_primary": 0.3,
+     "top1_primary_ci95": [
+      0.0,
+      0.6
+     ]
+    },
+    "residence-card": {
+     "n": 20,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.75,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.853,
+     "mrr@10_ci95": [
+      0.706,
+      0.975
+     ],
+     "ndcg@5": 0.794,
+     "ndcg@5_ci95": [
+      0.642,
+      0.917
+     ],
+     "ndcg@10": 0.842,
+     "ndcg@10_ci95": [
+      0.734,
+      0.938
+     ],
+     "p@5": 0.26,
+     "p@5_ci95": [
+      0.2,
+      0.32
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.6,
+      0.95
+     ]
+    },
+    "topik": {
+     "n": 5,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.4,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.9,
+     "mrr@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "ndcg@5": 0.926,
+     "ndcg@5_ci95": [
+      0.779,
+      1.0
+     ],
+     "ndcg@10": 0.926,
+     "ndcg@10_ci95": [
+      0.779,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.4,
+      1.0
+     ]
+    },
+    "university-announcements": {
+     "n": 5,
+     "recall@1": 0.6,
+     "recall@1_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@3": 0.6,
+     "recall@3_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@5": 0.6,
+     "recall@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "recall@10": 0.6,
+     "recall@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "mrr@10": 0.6,
+     "mrr@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "ndcg@5": 0.6,
+     "ndcg@5_ci95": [
+      0.2,
+      1.0
+     ],
+     "ndcg@10": 0.6,
+     "ndcg@10_ci95": [
+      0.2,
+      1.0
+     ],
+     "p@5": 0.12,
+     "p@5_ci95": [
+      0.04,
+      0.2
+     ],
+     "top1_primary": 0.6,
+     "top1_primary_ci95": [
+      0.2,
+      1.0
+     ]
+    },
+    "visa-immigration": {
+     "n": 20,
+     "recall@1": 0.3,
+     "recall@1_ci95": [
+      0.1,
+      0.5
+     ],
+     "recall@3": 0.65,
+     "recall@3_ci95": [
+      0.45,
+      0.85
+     ],
+     "recall@5": 0.8,
+     "recall@5_ci95": [
+      0.6,
+      0.95
+     ],
+     "recall@10": 0.85,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.507,
+     "mrr@10_ci95": [
+      0.345,
+      0.667
+     ],
+     "ndcg@5": 0.518,
+     "ndcg@5_ci95": [
+      0.363,
+      0.671
+     ],
+     "ndcg@10": 0.564,
+     "ndcg@10_ci95": [
+      0.424,
+      0.706
+     ],
+     "p@5": 0.22,
+     "p@5_ci95": [
+      0.16,
+      0.28
+     ],
+     "top1_primary": 0.3,
+     "top1_primary_ci95": [
+      0.1,
+      0.5
+     ]
+    }
+   },
+   "per_difficulty": {
+    "multi-step": {
+     "n": 10,
+     "recall@1": 0.2,
+     "recall@1_ci95": [
+      0.0,
+      0.5
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 0.9,
+     "recall@10_ci95": [
+      0.7,
+      1.0
+     ],
+     "mrr@10": 0.533,
+     "mrr@10_ci95": [
+      0.367,
+      0.7
+     ],
+     "ndcg@5": 0.511,
+     "ndcg@5_ci95": [
+      0.332,
+      0.67
+     ],
+     "ndcg@10": 0.574,
+     "ndcg@10_ci95": [
+      0.411,
+      0.713
+     ],
+     "p@5": 0.3,
+     "p@5_ci95": [
+      0.22,
+      0.38
+     ],
+     "top1_primary": 0.2,
+     "top1_primary_ci95": [
+      0.0,
+      0.5
+     ]
+    },
+    "procedure": {
+     "n": 10,
+     "recall@1": 0.8,
+     "recall@1_ci95": [
+      0.5,
+      1.0
+     ],
+     "recall@3": 0.9,
+     "recall@3_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@5": 0.9,
+     "recall@5_ci95": [
+      0.7,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 0.863,
+     "mrr@10_ci95": [
+      0.675,
+      1.0
+     ],
+     "ndcg@5": 0.863,
+     "ndcg@5_ci95": [
+      0.626,
+      1.0
+     ],
+     "ndcg@10": 0.895,
+     "ndcg@10_ci95": [
+      0.726,
+      1.0
+     ],
+     "p@5": 0.18,
+     "p@5_ci95": [
+      0.14,
+      0.2
+     ],
+     "top1_primary": 0.8,
+     "top1_primary_ci95": [
+      0.5,
+      1.0
+     ]
+    },
+    "simple": {
+     "n": 75,
+     "recall@1": 0.667,
+     "recall@1_ci95": [
+      0.56,
+      0.773
+     ],
+     "recall@3": 0.787,
+     "recall@3_ci95": [
+      0.693,
+      0.88
+     ],
+     "recall@5": 0.84,
+     "recall@5_ci95": [
+      0.76,
+      0.92
+     ],
+     "recall@10": 0.907,
+     "recall@10_ci95": [
+      0.84,
+      0.96
+     ],
+     "mrr@10": 0.738,
+     "mrr@10_ci95": [
+      0.646,
+      0.822
+     ],
+     "ndcg@5": 0.703,
+     "ndcg@5_ci95": [
+      0.62,
+      0.786
+     ],
+     "ndcg@10": 0.738,
+     "ndcg@10_ci95": [
+      0.661,
+      0.809
+     ],
+     "p@5": 0.245,
+     "p@5_ci95": [
+      0.208,
+      0.283
+     ],
+     "top1_primary": 0.52,
+     "top1_primary_ci95": [
+      0.413,
+      0.627
+     ]
+    },
+    "time-sensitive": {
+     "n": 5,
+     "recall@1": 1.0,
+     "recall@1_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@3": 1.0,
+     "recall@3_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@5": 1.0,
+     "recall@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "recall@10": 1.0,
+     "recall@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "mrr@10": 1.0,
+     "mrr@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@5": 1.0,
+     "ndcg@5_ci95": [
+      1.0,
+      1.0
+     ],
+     "ndcg@10": 1.0,
+     "ndcg@10_ci95": [
+      1.0,
+      1.0
+     ],
+     "p@5": 0.2,
+     "p@5_ci95": [
+      0.2,
+      0.2
+     ],
+     "top1_primary": 1.0,
+     "top1_primary_ci95": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "coverage": {
+    "relevant_documents": 15,
+    "ranked_first_somewhere": 12,
+    "share": 0.8
+   },
+   "latency_ms": {
+    "p50": 241.7,
+    "p95": 328.3,
+    "max": 434.8
+   },
+   "distinct_documents_in_list": {
+    "median": 9.0,
+    "min": 1
+   },
+   "misses": [
+    {
+     "question_id": "H02-ko",
+     "language": "ko",
+     "topic": "health-insurance",
+     "rank": 2
+    },
+    {
+     "question_id": "H03-vi",
+     "language": "vi",
+     "topic": "topik",
+     "rank": 2
+    },
+    {
+     "question_id": "H04-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 4
+    },
+    {
+     "question_id": "H04-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": 9
+    },
+    {
+     "question_id": "H04-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 4
+    },
+    {
+     "question_id": "H04-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H04-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 5
+    },
+    {
+     "question_id": "H05-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H05-id",
+     "language": "id",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H05-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 3
+    },
+    {
+     "question_id": "H05-zh-CN",
+     "language": "zh-CN",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-en",
+     "language": "en",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H06-vi",
+     "language": "vi",
+     "topic": "visa-immigration",
+     "rank": 2
+    },
+    {
+     "question_id": "H07-ko",
+     "language": "ko",
+     "topic": "visa-immigration",
+     "rank": null
+    },
+    {
+     "question_id": "H08-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": 6
+    },
+    {
+     "question_id": "H08-id",
+     "language": "id",
+     "topic": "part-time-employment",
+     "rank": 2
+    },
+    {
+     "question_id": "H08-vi",
+     "language": "vi",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H09-ko",
+     "language": "ko",
+     "topic": "part-time-employment",
+     "rank": 8
+    },
+    {
+     "question_id": "H09-zh-CN",
+     "language": "zh-CN",
+     "topic": "part-time-employment",
+     "rank": 3
+    },
+    {
+     "question_id": "H10-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 2
+    },
+    {
+     "question_id": "H11-vi",
+     "language": "vi",
+     "topic": "residence-card",
+     "rank": 3
+    },
+    {
+     "question_id": "H12-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 10
+    },
+    {
+     "question_id": "H13-ko",
+     "language": "ko",
+     "topic": "residence-card",
+     "rank": 8
+    },
+    {
+     "question_id": "H14-ko",
+     "language": "ko",
+     "topic": "housing",
+     "rank": null
+    },
+    {
+     "question_id": "H14-vi",
+     "language": "vi",
+     "topic": "housing",
+     "rank": 3
+    },
+    {
+     "question_id": "H15-ko",
+     "language": "ko",
+     "topic": "daily-living",
+     "rank": 2
+    },
+    {
+     "question_id": "H16-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": 2
+    },
+    {
+     "question_id": "H17-en",
+     "language": "en",
+     "topic": "academic-procedures",
+     "rank": 8
+    },
+    {
+     "question_id": "H18-ko",
+     "language": "ko",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H18-vi",
+     "language": "vi",
+     "topic": "academic-procedures",
+     "rank": 5
+    },
+    {
+     "question_id": "H18-zh-CN",
+     "language": "zh-CN",
+     "topic": "academic-procedures",
+     "rank": null
+    },
+    {
+     "question_id": "H20-en",
+     "language": "en",
+     "topic": "university-announcements",
+     "rank": null
+    },
+    {
+     "question_id": "H20-id",
+     "language": "id",
+     "topic": "university-announcements",
+     "rank": null
+    }
+   ]
+  }
+ },
+ "paired_differences": [
+  {
+   "a": "vector",
+   "b": "hybrid",
+   "metric": "mrr@10",
+   "diff": 0.114,
+   "ci95": [
+    0.059,
+    0.172
+   ],
+   "p_le_0": 0.0,
+   "better": 32,
+   "worse": 6,
+   "n": 100
+  },
+  {
+   "a": "vector",
+   "b": "hybrid",
+   "metric": "recall@1",
+   "diff": 0.14,
+   "ci95": [
+    0.05,
+    0.23
+   ],
+   "p_le_0": 0.0026,
+   "better": 19,
+   "worse": 5,
+   "n": 100
+  },
+  {
+   "a": "vector",
+   "b": "hybrid",
+   "metric": "ndcg@10",
+   "diff": 0.136,
+   "ci95": [
+    0.09,
+    0.186
+   ],
+   "p_le_0": 0.0,
+   "better": 45,
+   "worse": 13,
+   "n": 100
+  },
+  {
+   "a": "hybrid_legacy",
+   "b": "hybrid",
+   "metric": "mrr@10",
+   "diff": 0.112,
+   "ci95": [
+    0.055,
+    0.17
+   ],
+   "p_le_0": 0.0002,
+   "better": 29,
+   "worse": 8,
+   "n": 100
+  },
+  {
+   "a": "hybrid_legacy",
+   "b": "hybrid",
+   "metric": "recall@1",
+   "diff": 0.14,
+   "ci95": [
+    0.05,
+    0.23
+   ],
+   "p_le_0": 0.0016,
+   "better": 18,
+   "worse": 4,
+   "n": 100
+  },
+  {
+   "a": "hybrid_legacy",
+   "b": "hybrid",
+   "metric": "ndcg@10",
+   "diff": 0.131,
+   "ci95": [
+    0.083,
+    0.183
+   ],
+   "p_le_0": 0.0,
+   "better": 41,
+   "worse": 13,
+   "n": 100
+  },
+  {
+   "a": "hybrid_nobridge",
+   "b": "hybrid",
+   "metric": "mrr@10",
+   "diff": 0.011,
+   "ci95": [
+    -0.004,
+    0.03
+   ],
+   "p_le_0": 0.085,
+   "better": 9,
+   "worse": 3,
+   "n": 100
+  },
+  {
+   "a": "hybrid_nobridge",
+   "b": "hybrid",
+   "metric": "recall@1",
+   "diff": 0.02,
+   "ci95": [
+    0.0,
+    0.05
+   ],
+   "p_le_0": 0.1312,
+   "better": 2,
+   "worse": 0,
+   "n": 100
+  },
+  {
+   "a": "hybrid_nobridge",
+   "b": "hybrid",
+   "metric": "ndcg@10",
+   "diff": 0.009,
+   "ci95": [
+    -0.004,
+    0.025
+   ],
+   "p_le_0": 0.0986,
+   "better": 13,
+   "worse": 12,
+   "n": 100
+  }
+ ]
+}

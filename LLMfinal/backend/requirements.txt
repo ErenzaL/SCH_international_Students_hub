@@ -1,0 +1,24 @@
+# Core API runtime (no heavy ML dependencies -- see requirements-ml.txt)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+gunicorn>=22.0
+pydantic>=2.7
+pydantic-settings>=2.3
+httpx>=0.27
+# Claude (LLM_PROVIDER=anthropic): assistant answers + translation drafts. Imported lazily.
+anthropic>=2.12,<3
+# Gemini (LLM_PROVIDER=gemini): official Google GenAI SDK. Imported lazily.
+google-genai>=3.6,<4
+beautifulsoup4>=4.12
+lxml>=5.2
+trafilatura>=2.0
+pymupdf>=1.24
+python-docx>=1.1
+supabase>=2.9
+PyJWT[crypto]>=2.9
+python-multipart>=0.0.9
+numpy>=1.26
+# Multilingual E5 via ONNX Runtime (int8, ~118 MB model; fits 512 MB instances). PyTorch is optional (requirements-ml.txt).
+onnxruntime>=1.18
+sentencepiece>=0.2
+huggingface-hub>=0.23

@@ -1,0 +1,57 @@
+target,dataset,step,what,metric,n,baseline,variant,diff_pp,lo_pp,hi_pp,relative_pct,ci_excludes_zero
+local,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@1,100,0.64,0.53,-11.0,-18.0,-4.0,-17.1875,True
+local,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@5,100,0.83,0.84,1.0,-3.0,6.0,1.2048192771084338,False
+local,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,MRR,100,0.7183333333333333,0.649,-6.9333333333333345,-11.433750000000002,-2.6000000000000005,-9.651972157772624,True
+local,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,nDCG@5,100,0.6831177618095208,0.643372887245038,-3.9744874564482795,-8.648096403635165,0.9462991520908987,-5.818158564520707,False
+local,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,Recall@1,100,0.64,0.67,3.0,-6.0,13.0,4.6875,False
+local,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,Recall@5,100,0.83,0.89,6.0,1.0,11.0,7.228915662650603,True
+local,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,MRR,100,0.7183333333333333,0.7623333333333333,4.3999999999999995,-1.6170833333333332,10.984583333333338,6.125290023201856,False
+local,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,nDCG@5,100,0.6831177618095208,0.7550399944879022,7.19222326783813,2.3269744327449864,12.659989184742084,10.528526221872117,True
+local,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@1,100,0.53,0.67,14.000000000000002,3.0,27.0,26.415094339622645,True
+local,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@5,100,0.84,0.89,5.0,1.9750000000000087,9.0,5.9523809523809526,True
+local,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,MRR,100,0.649,0.7623333333333333,11.333333333333334,3.8991666666666682,20.100416666666675,17.46276322547509,True
+local,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,nDCG@5,100,0.643372887245038,0.7550399944879022,11.16671072428641,4.608720480648156,18.3795979645896,17.356514310236086,True
+local,heldout_v0.2,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),Recall@1,100,0.67,0.63,-4.0,-9.0,1.0,-5.970149253731343,False
+local,heldout_v0.2,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),Recall@5,100,0.89,0.87,-2.0,-5.0,0.0,-2.247191011235955,False
+local,heldout_v0.2,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),MRR,100,0.7623333333333333,0.7425,-1.9833333333333332,-4.533333333333333,0.7004166666666685,-2.6016615653694797,False
+local,heldout_v0.2,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),nDCG@5,100,0.7550399944879022,0.7356741796937125,-1.936581479418954,-3.7499820677276174,0.05534457014794269,-2.564872713441385,False
+local,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@1,100,0.69,0.66,-3.0,-11.0,5.0,-4.347826086956522,False
+local,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@5,100,0.93,0.86,-7.000000000000001,-12.0,-3.0,-7.526881720430108,True
+local,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,MRR,100,0.7878333333333333,0.7466666666666667,-4.116666666666666,-10.034583333333332,1.0833333333333337,-5.225301459699598,False
+local,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,nDCG@5,100,0.6980733414484797,0.6547639561414451,-4.33093853070345,-8.905875189627674,-0.03771904434322625,-6.204131104214483,True
+local,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,Recall@1,100,0.69,0.81,12.0,3.0,21.0,17.39130434782609,True
+local,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,Recall@5,100,0.93,0.95,2.0,-2.0,7.000000000000001,2.150537634408602,False
+local,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,MRR,100,0.7878333333333333,0.8739285714285714,8.60952380952381,1.6686904761904768,15.800000000000002,10.928102994953006,True
+local,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,nDCG@5,100,0.6980733414484797,0.7797489734975934,8.167563204911401,1.5513255778642367,15.27832929847638,11.700150571520137,True
+local,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@1,100,0.66,0.81,15.0,7.000000000000001,24.0,22.727272727272727,True
+local,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@5,100,0.86,0.95,9.0,4.0,15.0,10.465116279069768,True
+local,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,MRR,100,0.7466666666666667,0.8739285714285714,12.726190476190476,6.666666666666667,19.66666666666667,17.044005102040817,True
+local,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,nDCG@5,100,0.6547639561414451,0.7797489734975934,12.49850173561485,6.375524066569188,18.561211205441662,19.088561027807806,True
+local,pilot_v0.1,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),Recall@1,100,0.81,0.79,-2.0,-6.0,2.0,-2.4691358024691357,False
+local,pilot_v0.1,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),Recall@5,100,0.95,0.92,-3.0,-9.0,0.0,-3.1578947368421053,False
+local,pilot_v0.1,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),MRR,100,0.8739285714285714,0.85,-2.392857142857143,-6.678571428571428,1.0,-2.7380465876583573,False
+local,pilot_v0.1,E2S vs E2,assistant evidence selection on top of E2 (no query rewriting),nDCG@5,100,0.7797489734975934,0.7427672049868856,-3.698176851070804,-8.298395783040725,-0.4929391597366678,-4.742778736190562,True
+production,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@1,100,0.66,0.46,-20.0,-33.0,-9.0,-30.3030303030303,True
+production,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@5,100,0.87,0.86,-1.0,-5.0,3.0,-1.1494252873563218,False
+production,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,MRR,100,0.74775,0.6156666666666666,-13.208333333333332,-20.283333333333335,-6.616666666666666,-17.664103421375234,True
+production,heldout_v0.2,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,nDCG@5,100,0.715403880266808,0.6400020635706989,-7.540181669610913,-13.41789424131197,-2.226088283763561,-10.53975506366952,True
+production,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,Recall@1,100,0.66,0.68,2.0,-7.000000000000001,12.0,3.0303030303030303,False
+production,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,Recall@5,100,0.87,0.92,5.0,2.0,9.0,5.747126436781609,True
+production,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,MRR,100,0.74775,0.7759999999999999,2.825,-2.450416666666667,8.48354166666667,3.778000668672685,False
+production,heldout_v0.2,E2 vs B0,improved hybrid vs vector-only,nDCG@5,100,0.715403880266808,0.7780818768599024,6.267799659309431,2.150471125234538,10.522611848082244,8.761204449956116,True
+production,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@1,100,0.46,0.68,22.0,10.0,35.0,47.826086956521735,True
+production,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@5,100,0.86,0.92,6.0,2.0,11.0,6.976744186046512,True
+production,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,MRR,100,0.6156666666666666,0.7759999999999999,16.033333333333335,9.166666666666666,23.183750000000007,26.04223064428804,True
+production,heldout_v0.2,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,nDCG@5,100,0.6400020635706989,0.7780818768599024,13.807981328920341,8.786003126906778,19.04083837009199,21.57490126185354,True
+production,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@1,100,0.71,0.64,-7.000000000000001,-14.000000000000002,0.0,-9.859154929577466,False
+production,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,Recall@5,100,0.94,0.88,-6.0,-10.0,-2.0,-6.382978723404256,True
+production,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,MRR,100,0.8091666666666666,0.7353333333333333,-7.383333333333334,-12.65,-2.25,-9.124613800205974,True
+production,pilot_v0.1,E1 vs B0,hybrid fusion (equal-weight SQL RRF) vs vector-only,nDCG@5,100,0.7121688351237171,0.6661540282871968,-4.60148068365203,-9.500980288228032,0.10887347063943158,-6.4612216327223395,False
+production,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,Recall@1,100,0.71,0.78,7.000000000000001,-4.0,17.0,9.859154929577466,False
+production,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,Recall@5,100,0.94,0.93,-1.0,-3.0,0.0,-1.0638297872340425,False
+production,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,MRR,100,0.8091666666666666,0.8564285714285714,4.726190476190476,-2.2142857142857135,10.749999999999998,5.84081212299544,False
+production,pilot_v0.1,E2 vs B0,improved hybrid vs vector-only,nDCG@5,100,0.7121688351237171,0.7734378267799364,6.126899165621941,-0.014718785728582668,11.62796495573747,8.603155408446908,False
+production,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@1,100,0.64,0.78,14.000000000000002,4.0,24.0,21.875000000000004,True
+production,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,Recall@5,100,0.88,0.93,5.0,2.0,9.0,5.681818181818182,True
+production,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,MRR,100,0.7353333333333333,0.8564285714285714,12.10952380952381,5.358869047619048,18.527619047619055,16.46807408366792,True
+production,pilot_v0.1,E2 vs E1,weighted fusion + query analysis vs equal-weight RRF,nDCG@5,100,0.6661540282871968,0.7734378267799364,10.728379849273969,5.12665609200325,16.090813804197456,16.104953800037183,True

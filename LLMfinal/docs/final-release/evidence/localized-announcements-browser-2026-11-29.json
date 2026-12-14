@@ -1,0 +1,192 @@
+[
+ {
+  "name": "Home ko: first card shows the approved ko title",
+  "ok": true,
+  "detail": "진행 중 / 대학 공지 / 기말평가 안내"
+ },
+ {
+  "name": "Home ko: second card shows the approved ko title",
+  "ok": true,
+  "detail": "진행 중 / 대학 공지"
+ },
+ {
+  "name": "Home ko: no 'not available' notes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Home ko: card link is the announcement's own page",
+  "ok": true,
+  "detail": "/announcements/0bf13e1e-54d4-4561-8055-0fe6acc3542d"
+ },
+ {
+  "name": "Home ko: deadline list unchanged (dates present)",
+  "ok": true,
+  "detail": "[생활관] 2026 동계방학 생활관 입사생 모집 안내 / 마감 2026년 12월 11일"
+ },
+ {
+  "name": "Home ko: the unreviewed draft never appears",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Home en: first card shows the approved en title",
+  "ok": true,
+  "detail": "Active / University Announcements / Final Exam Guidelines"
+ },
+ {
+  "name": "Home en: second card shows the approved en title",
+  "ok": true,
+  "detail": "Active / University Announcements"
+ },
+ {
+  "name": "Home en: translated cards carry no Korean title or preview",
+  "ok": true,
+  "detail": "[Guidance for the Final Exam in the Second Se / 1. Date and Time: November 26 (Thursday), 18:"
+ },
+ {
+  "name": "Home en: untranslated card shows the original with a discreet note",
+  "ok": true,
+  "detail": "Active / University Announcements / [생활관] 2026 동계방학 생활관 입사생 모집 안내"
+ },
+ {
+  "name": "Home en: card link is the announcement's own page",
+  "ok": true,
+  "detail": "/announcements/0bf13e1e-54d4-4561-8055-0fe6acc3542d"
+ },
+ {
+  "name": "Home en: deadline list unchanged (dates present)",
+  "ok": true,
+  "detail": "[생활관] 2026 동계방학 생활관 입사생 모집 안내 / Due Dec 11, 2026"
+ },
+ {
+  "name": "Home en: the unreviewed draft never appears",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Home id: first card shows the approved id title",
+  "ok": true,
+  "detail": "Aktif / Pengumuman Universitas / Ujian Akhir Semester (ujian akhir semester)"
+ },
+ {
+  "name": "Home id: second card shows the approved id title",
+  "ok": true,
+  "detail": "Aktif / Pengumuman Universitas"
+ },
+ {
+  "name": "Home id: translated cards carry no Korean title or preview",
+  "ok": true,
+  "detail": "[Pengumuman Ujian Akhir Semester Tahun Ajaran / 1. Waktu: 26 November (Kamis) 18:00 ~ 19:00 ("
+ },
+ {
+  "name": "Home id: untranslated card shows the original with a discreet note",
+  "ok": true,
+  "detail": "Aktif / Pengumuman Universitas / [생활관] 2026 동계방학 생활관 입사생 모집 안내"
+ },
+ {
+  "name": "Home id: card link is the announcement's own page",
+  "ok": true,
+  "detail": "/announcements/0bf13e1e-54d4-4561-8055-0fe6acc3542d"
+ },
+ {
+  "name": "Home id: deadline list unchanged (dates present)",
+  "ok": true,
+  "detail": "[생활관] 2026 동계방학 생활관 입사생 모집 안내 / Tenggat 11 Des 2026"
+ },
+ {
+  "name": "Home id: the unreviewed draft never appears",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Home: switching English -> Indonesian updates the cards in place (no reload)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "navigation keeps the language (detail opens in Indonesian)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "reload keeps the language",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail en: heading is the approved English title",
+  "ok": true,
+  "detail": "Final Exam Guidelines"
+ },
+ {
+  "name": "Detail en: Korean original section first, full text",
+  "ok": true,
+  "detail": "ORIGINAL ANNOUNCEMENT · 한국어"
+ },
+ {
+  "name": "Detail en: Korean is above the English translation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail en: translation labelled 'English translation · Reviewed' with the review date",
+  "ok": true,
+  "detail": "ENGLISH TRANSLATION\n·\nReviewed\n· Nov 29, 2026"
+ },
+ {
+  "name": "Detail en: English body is the approved translation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail: header switch English -> Indonesian updates heading and translation in place",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail: 'Read in' follows the global language",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail: 'Read in' = Korean sets the site language (cookie + header) and shows the original once",
+  "ok": true,
+  "detail": "cookie=ko header=ko"
+ },
+ {
+  "name": "Detail ko: the Korean body appears exactly once",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "name": "Detail id: heading is the approved Indonesian title",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Detail id: labels in Indonesian",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Fallback en: Korean original with a small 'not available yet' notice",
+  "ok": true,
+  "detail": "English translation not available yet. The Korean original is shown."
+ },
+ {
+  "name": "Fallback en: no translation section, unreviewed draft hidden",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Mobile 390 px: original and translation stacked, full width, no horizontal scroll",
+  "ok": true,
+  "detail": "{\"stacked\":true,\"ow\":358,\"tw\":358,\"vw\":390,\"hscroll\":false}"
+ },
+ {
+  "name": "Mobile 390 px Home (id): every announcement card and deadline fits the screen",
+  "ok": true,
+  "detail": "the site header overflows by 8 px in Indonesian on the live site too (pre-existing, not changed here)"
+ }
+]
